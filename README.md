@@ -17,7 +17,8 @@ over G and F over G are written:
 
 Letters can be written in any key. In E♭, the same two chords are
 C♭maj7/B♭ and A♭/B♭. The piano then starts on the home note. Recordings
-and scores keep their own keys.
+and scores keep their own keys. "Follow a piece" can also write letters
+in the piece's own key, which moves along when the music changes key.
 
 "Group as sevenths" shows simple chords as their richer sevenths, so ii
 joins ii⁷. It changes only the display, never the data.

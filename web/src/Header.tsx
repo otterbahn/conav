@@ -41,6 +41,7 @@ type Props = {
     composers: string[];
     filters: Filters;
     naming: Naming;
+    isFollowing: boolean;
     isDark: boolean;
     isWide: boolean;
     onlyHeardBass: boolean;
@@ -93,6 +94,7 @@ export function Header(props: Props) {
                         />
                         <NamingChoice
                             naming={props.naming}
+                            isFollowing={props.isFollowing}
                             onChange={props.onNaming}
                         />
                         <Button
@@ -182,6 +184,7 @@ function SettingsDrawer(props: Props) {
                     <h3>Chord system</h3>
                     <NamingChoice
                         naming={props.naming}
+                        isFollowing={props.isFollowing}
                         onChange={props.onNaming}
                     />
                     <GroupSetting

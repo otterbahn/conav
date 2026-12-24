@@ -20,6 +20,7 @@ import { type Grouping, groupSteps } from "./grouping";
 import { MotionPicker } from "./MotionPicker";
 import type { Naming } from "./notation";
 import { useSetting } from "./preferences";
+import { homeOf, namesByKey } from "./transpose";
 import { type PiecePath, useFollow } from "./useFollow";
 
 const NO_PATH: PiecePath = { duration: 0, chords: [], bars: [] };
@@ -42,8 +43,9 @@ export function FollowView(props: {
     isWide: boolean;
     onExit: () => void;
 }) {
-    const { graph, piece, naming, isWide } = props;
+    const { piece, naming, isWide } = props;
     const [letterKey] = useSetting("letterKey");
+    const [followsPieceKey] = useSetting("followsPieceKey");
     const [path, setPath] = useState(NO_PATH);
     const [loadError, setLoadError] = useState("");
     const steps = useMemo(
@@ -78,6 +80,23 @@ export function FollowView(props: {
     }
 
     const step = steps[follower.index];
+    const namesIn = useMemo(
+        () => namesByKey(props.graph.nodes),
+        [props.graph],
+    );
+
+    /** Picks the key to write letters in, while the piece is in another. */
+    function letterKeyIn(pieceKey: string | undefined): string {
+        const isOwn = followsPieceKey && pieceKey !== undefined;
+
+        return isOwn ? homeOf(pieceKey) : letterKey;
+    }
+
+    const shownKey = letterKeyIn(step?.key);
+    const graph = useMemo(
+        () => ({ ...props.graph, nodes: namesIn(shownKey) }),
+        [props.graph, namesIn, shownKey],
+    );
     const score = path.bars.length > 0 && (
         <FollowScore
             piece={piece}
@@ -94,7 +113,7 @@ export function FollowView(props: {
 
     const panel = (
         <FollowPanel
-            graph={graph}
+            getNames={(key) => namesIn(letterKeyIn(key))}
             piece={piece}
             steps={steps}
             index={follower.index}
@@ -153,7 +172,7 @@ export function FollowView(props: {
                     steps={steps}
                     follower={follower}
                     naming={naming}
-                    letterKey={letterKey}
+                    letterKey={shownKey}
                     onJump={jumpTo}
                 />
             </main>

@@ -41,7 +41,7 @@ function spellOn(letter: number, pitch: number): string | null {
  * Moves a note from C to another key. The letter moves by as many steps
  * as the key does, so A♭ in C becomes C♭ in E♭, and not B.
  */
-export function transposeNote(note: string, key: LetterKey): string {
+export function transposeNote(note: string, key: string): string {
     const steps = LETTERS.indexOf(key[0]);
     const letter = modulo(LETTERS.indexOf(note[0]) + steps, LETTERS.length);
     const pitch = modulo(pitchOf(note) + pitchOf(key), TONES);
@@ -59,7 +59,7 @@ export function transposeNote(note: string, key: LetterKey): string {
 /** Writes the letters of every chord in another key. */
 export function transposeNames(
     names: Graph["nodes"],
-    key: LetterKey,
+    key: string,
 ): Graph["nodes"] {
     const move = (name: ChordName): ChordName => ({
         ...name,
@@ -71,4 +71,31 @@ export function transposeNames(
     return Object.fromEntries(
         Object.entries(names).map(([id, name]) => [id, move(name)]),
     );
+}
+
+// A few pieces pass through these. They are easier to read respelled.
+const SIMPLER_HOMES: Record<string, string> = {
+    "A♭♭": "G",
+    "B♭♭": "A",
+};
+
+/** Finds the home note of a key such as "F♯ minor". */
+export function homeOf(key: string): string {
+    const home = key.split(" ")[0];
+
+    return SIMPLER_HOMES[home] ?? home;
+}
+
+/** Gives the chord names in any key, working each key out only once. */
+export function namesByKey(
+    names: Graph["nodes"],
+): (key: string) => Graph["nodes"] {
+    const known = new Map<string, Graph["nodes"]>();
+
+    return (key) => {
+        const moved = known.get(key) ?? transposeNames(names, key);
+        known.set(key, moved);
+
+        return moved;
+    };
 }

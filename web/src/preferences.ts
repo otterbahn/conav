@@ -10,6 +10,7 @@ const STORAGE_KEY = "conav-settings";
 const CHOICES = {
     chordSystem: SYSTEMS.map((system) => system.naming),
     letterKey: LETTER_KEYS,
+    followsPieceKey: [false, true],
     motion: LOOKS.map((look) => look.value),
     theme: ["system", "light", "dark"] as const,
     groupsAsSevenths: [false, true],

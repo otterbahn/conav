@@ -3,7 +3,7 @@ import { memo } from "react";
 import { bassOf, DEGREE_NAMES, KEY_NAMES } from "./graph";
 import type { Naming } from "./notation";
 import { tonesOf } from "./tones";
-import { type LetterKey, pitchOf, transposeNote } from "./transpose";
+import { pitchOf, transposeNote } from "./transpose";
 
 const BLACK_KEYS = [1, 3, 6, 8, 10];
 const BLACK_LENGTH = 0.62;
@@ -64,7 +64,7 @@ type Props = {
     chord: string | null;
     isSounding: boolean;
     naming: Naming;
-    letterKey: LetterKey;
+    letterKey: string;
 };
 
 /** One octave, with the notes of a chord lit and its bass strongest. */

@@ -29,14 +29,14 @@ function groupByKey(steps: Step[]): KeyRun[] {
 
 /** Every chord of a piece in order, like a chart to read along with. */
 export function FollowPanel(props: {
-    graph: Graph;
+    getNames: (key: string) => Graph["nodes"];
     piece: Piece;
     steps: Step[];
     index: number;
     naming: Naming;
     onSeek: (time: number) => void;
 }) {
-    const { graph, piece, steps, index, naming } = props;
+    const { getNames, piece, steps, index, naming } = props;
     const chart = useRef<HTMLDivElement>(null);
     const runs = useMemo(() => groupByKey(steps), [steps]);
 
@@ -93,7 +93,7 @@ export function FollowPanel(props: {
                                 <Chip
                                     key={offset}
                                     step={run.first + offset}
-                                    name={graph.nodes[step.node]}
+                                    name={getNames(run.key)[step.node]}
                                     naming={naming}
                                     isCurrent={
                                         run.first + offset === index

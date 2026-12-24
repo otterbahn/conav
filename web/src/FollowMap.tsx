@@ -11,7 +11,6 @@ import {
 } from "./mapLayout";
 import { type Motion, MotionCanvas, useShaders } from "./MotionCanvas";
 import type { Naming } from "./notation";
-import type { LetterKey } from "./transpose";
 import { TravellingLine } from "./TravellingLine";
 import { type Follower, isJoined, type Step } from "./useFollow";
 import { calmMotion, easeUntil } from "./useFrame";
@@ -52,7 +51,7 @@ export function FollowMap(props: {
     steps: Step[];
     follower: Follower;
     naming: Naming;
-    letterKey: LetterKey;
+    letterKey: string;
     onJump: (node: string) => void;
 }) {
     const { graph, steps, follower, naming } = props;

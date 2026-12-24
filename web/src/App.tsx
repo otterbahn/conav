@@ -289,6 +289,7 @@ function Navigator({ graph: loaded }: { graph: Graph }) {
                 composers={composers}
                 filters={filters}
                 naming={naming}
+                isFollowing={following !== null}
                 isDark={isDark}
                 isWide={isWide}
                 onlyHeardBass={onlyHeardBass}
@@ -307,7 +308,7 @@ function Navigator({ graph: loaded }: { graph: Graph }) {
             {following ? (
                 <FollowView
                     key={`${following.piece.id} ${following.startAt}`}
-                    graph={graph}
+                    graph={loaded}
                     piece={following.piece}
                     startAt={following.startAt}
                     grouping={grouping}

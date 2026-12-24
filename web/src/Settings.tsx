@@ -18,6 +18,8 @@ import { LETTER_KEYS, type LetterKey } from "./transpose";
 
 type Mode = Filters["mode"];
 
+const PIECE_KEY = "piece";
+
 export function ModeChoice(props: {
     mode: Mode;
     onChange: (mode: Mode) => void;
@@ -39,6 +41,7 @@ export function ModeChoice(props: {
 /** Picks the one chord system that the whole app uses. */
 export function NamingChoice(props: {
     naming: Naming;
+    isFollowing: boolean;
     onChange: (naming: Naming) => void;
 }) {
     const current = SYSTEMS.find((s) => s.naming === props.naming)!;
@@ -63,27 +66,47 @@ export function NamingChoice(props: {
                     ))}
                 </SelectContent>
             </Select>
-            {props.naming === "letters" && <LetterKeyChoice />}
+            {props.naming === "letters" && (
+                <LetterKeyChoice isFollowing={props.isFollowing} />
+            )}
         </div>
     );
 }
 
-/** Picks the key that letters are written in. The sound stays as it is. */
-function LetterKeyChoice() {
+/**
+ * Picks the key that letters are written in. The sound stays as it is.
+ * A piece being followed can also use its own keys, as its score does.
+ */
+function LetterKeyChoice({ isFollowing }: { isFollowing: boolean }) {
     const [letterKey, setLetterKey] = useSetting("letterKey");
+    const [followsPieceKey, setFollowsPieceKey] =
+        useSetting("followsPieceKey");
+    const isOwn = isFollowing && followsPieceKey;
+
+    function pick(choice: string): void {
+        if (isFollowing) setFollowsPieceKey(choice === PIECE_KEY);
+        if (choice !== PIECE_KEY) setLetterKey(choice as LetterKey);
+    }
 
     return (
         <Select
-            value={letterKey}
-            onValueChange={(key) => setLetterKey(key as LetterKey)}
+            value={isOwn ? PIECE_KEY : letterKey}
+            onValueChange={pick}
         >
             <SelectTrigger
                 aria-label="Key for letters"
                 title="Key for letters. The recordings keep their own keys."
             >
-                <SelectValue>in {letterKey}</SelectValue>
+                <SelectValue>
+                    {isOwn ? "in its own key" : `in ${letterKey}`}
+                </SelectValue>
             </SelectTrigger>
             <SelectContent position="popper" align="end">
+                {isFollowing && (
+                    <SelectItem value={PIECE_KEY}>
+                        Piece's own key
+                    </SelectItem>
+                )}
                 {LETTER_KEYS.map((key) => (
                     <SelectItem key={key} value={key}>
                         {key}
