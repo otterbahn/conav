@@ -28,6 +28,9 @@
     "bundle": {
         "active": true,
         "targets": ["app", "dmg"],
+        "macOS": {
+            "signingIdentity": "-"
+        },
         "resources": {
             "../public/audio": "audio"
         },
