@@ -1,0 +1,185 @@
+import {
+    Moon,
+    SlidersHorizontal,
+    Sun,
+} from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+    Drawer,
+    DrawerContent,
+    DrawerDescription,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from "@/components/ui/drawer";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
+import type { Filters } from "./graph";
+import { MotionPicker } from "./MotionPicker";
+import type { Naming } from "./notation";
+import {
+    BassSetting,
+    DarkSetting,
+    ModeChoice,
+    NamingChoice,
+} from "./Settings";
+
+const EVERYONE = "everyone";
+
+type Props = {
+    composers: string[];
+    filters: Filters;
+    naming: Naming;
+    isDark: boolean;
+    isWide: boolean;
+    onlyHeardBass: boolean;
+    onFilters: (filters: Filters) => void;
+    onNaming: (naming: Naming) => void;
+    onDark: (isDark: boolean) => void;
+    onHeardBass: (isOn: boolean) => void;
+    onSources: () => void;
+};
+
+export function Header(props: Props) {
+    const { filters, isDark } = props;
+
+    return (
+        <header className="header">
+            <h1>Conav</h1>
+            <ComposerSelect {...props} />
+            {props.isWide ? (
+                <>
+                    <ModeChoice
+                        mode={filters.mode}
+                        onChange={(mode) =>
+                            props.onFilters({ ...filters, mode })
+                        }
+                    />
+                    <div className="header-end">
+                        <NamingChoice
+                            naming={props.naming}
+                            onChange={props.onNaming}
+                        />
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            title={isDark ? "Use light mode" : "Use dark mode"}
+                            aria-label="Dark mode"
+                            aria-pressed={isDark}
+                            onClick={() => props.onDark(!isDark)}
+                        >
+                            {isDark ? <Moon /> : <Sun />}
+                        </Button>
+                    </div>
+                </>
+            ) : (
+                <SettingsDrawer {...props} />
+            )}
+        </header>
+    );
+}
+
+function ComposerSelect(props: Props) {
+    const { composers, filters } = props;
+    const isEveryone = filters.composers.length === composers.length;
+
+    return (
+        <Select
+            value={isEveryone ? EVERYONE : filters.composers[0]}
+            onValueChange={(name) =>
+                props.onFilters({
+                    ...filters,
+                    composers: name === EVERYONE ? composers : [name],
+                })
+            }
+        >
+            <SelectTrigger 
+                className="w-44 min-w-0 shrink"
+                aria-label="Music by"
+            >
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="start">
+                <SelectItem value={EVERYONE}>Everyone</SelectItem>
+                {composers.map((name) => (
+                    <SelectItem key={name} value={name}>
+                        <span className="swatch" data-composer={name} />
+                        {name}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
+/** Holds the settings that have no room in a phone's header. */
+function SettingsDrawer(props: Props) {
+    const { filters } = props;
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+        <Drawer open={isOpen} onOpenChange={setIsOpen}>
+            <DrawerTrigger asChild>
+                <Button
+                    className="header-end"
+                    variant="outline"
+                    size="icon-lg"
+                    aria-label="Settings"
+                >
+                    <SlidersHorizontal />
+                </Button>
+            </DrawerTrigger>
+            <DrawerContent>
+                <DrawerHeader>
+                    <DrawerTitle>Settings</DrawerTitle>
+                    <DrawerDescription className="sr-only">
+                        Keys, chord names, playback and appearance
+                    </DrawerDescription>
+                </DrawerHeader>
+                <div className="settings">
+                    <h3>Keys</h3>
+                    <ModeChoice
+                        mode={filters.mode}
+                        onChange={(mode) =>
+                            props.onFilters({ ...filters, mode })
+                        }
+                    />
+                    <h3>Chord system</h3>
+                    <NamingChoice
+                        naming={props.naming}
+                        onChange={props.onNaming}
+                    />
+                    <h3>Appearance</h3>
+                    <DarkSetting
+                        isOn={props.isDark}
+                        onChange={props.onDark}
+                    />
+                    <h3>Motion</h3>
+                    <MotionPicker />
+                    <h3>Playback</h3>
+                    <BassSetting
+                        isOn={props.onlyHeardBass}
+                        onChange={props.onHeardBass}
+                    />
+                    <Button
+                        variant="link"
+                        onClick={() => {
+                            setIsOpen(false);
+                            props.onSources();
+                        }}
+                    >
+                        Sources and licences
+                    </Button>
+                </div>
+            </DrawerContent>
+        </Drawer>
+    );
+}

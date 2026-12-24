@@ -1,0 +1,93 @@
+import { type ReactNode, useId } from "react";
+
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+
+import { Choice } from "./Choice";
+import type { Filters } from "./graph";
+import { type Naming, SYSTEMS } from "./notation";
+
+type Mode = Filters["mode"];
+
+export function ModeChoice(props: {
+    mode: Mode;
+    onChange: (mode: Mode) => void;
+}) {
+    return (
+        <Choice<Mode>
+            label="Keys"
+            options={[
+                { label: "All keys", value: "all" },
+                { label: "Major", value: "major" },
+                { label: "Minor", value: "minor" },
+            ]}
+            value={props.mode}
+            onChange={props.onChange}
+        />
+    );
+}
+
+/** Picks the one chord system that the whole app uses. */
+export function NamingChoice(props: {
+    naming: Naming;
+    onChange: (naming: Naming) => void;
+}) {
+    const current = SYSTEMS.find((s) => s.naming === props.naming)!;
+
+    return (
+        <Select
+            value={props.naming}
+            onValueChange={(naming) => props.onChange(naming as Naming)}
+        >
+            <SelectTrigger className="min-w-0" aria-label="Chord system">
+                <SelectValue>{current.label}</SelectValue>
+            </SelectTrigger>
+            <SelectContent position="popper" align="end">
+                {SYSTEMS.map(({ naming, label, about }) => (
+                    <SelectItem key={naming} value={naming}>
+                        <span className="system-option">
+                            {label}
+                            <small>{about}</small>
+                        </span>
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
+type SettingProps = { isOn: boolean; onChange: (isOn: boolean) => void };
+
+export function BassSetting(props: SettingProps) {
+    return (
+        <SwitchSetting {...props}>
+            Only play clips where the lowest written note matches the chord's
+            bass
+        </SwitchSetting>
+    );
+}
+
+export function DarkSetting(props: SettingProps) {
+    return <SwitchSetting {...props}>Dark mode</SwitchSetting>;
+}
+
+function SwitchSetting(props: SettingProps & { children: ReactNode }) {
+    const id = useId();
+
+    return (
+        <div className="switch-setting">
+            <Switch
+                id={id}
+                checked={props.isOn}
+                onCheckedChange={props.onChange}
+            />
+            <label htmlFor={id}>{props.children}</label>
+        </div>
+    );
+}
