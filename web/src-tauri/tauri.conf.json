@@ -31,6 +31,11 @@
         "macOS": {
             "signingIdentity": "-"
         },
+        "linux": {
+            "appimage": {
+                "bundleMediaFramework": true
+            }
+        },
         "resources": {
             "../public/audio": "audio"
         },
