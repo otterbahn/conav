@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 388 100" width="388" height="100" role="img" aria-label="Conav">
-<style>.ink{stroke:#171717}.felt{fill:#a81e3c}</style>
-<g><path class="ink" fill="none" stroke-width="4" d="M68.61 21.54A34 34 0 1 0 74.04 74.04"/><circle class="ink" fill="none" stroke-width="4" cx="74.04" cy="25.96" r="7"/><circle class="felt" cx="74.04" cy="74.04" r="8.5"/></g><g transform="translate(116 30)"><path class="ink" fill="none" stroke-width="3.2" stroke-miterlimit="1.5" d="M34.14 5.86A20 20 0 1 0 34.14 34.14M60 20a20 20 0 1 0 40 0a20 20 0 1 0-40 0ZM122 40V1.5L154 38.5V0M173 40L191 2L209 40M180.6 27H201.4M227 0L245 38L263 0"/></g>
-</svg>
