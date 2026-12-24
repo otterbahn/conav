@@ -1,0 +1,79 @@
+name: Desktop builds
+
+# Run by hand. It builds installers and publishes nothing.
+on: workflow_dispatch
+
+permissions:
+    contents: read
+
+# The recordings are too big for git, so a release holds them.
+env:
+    AUDIO_RELEASE: audio-v1
+
+jobs:
+    build:
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - os: macos-latest
+                      rust: aarch64-apple-darwin,x86_64-apple-darwin
+                      flags: --target universal-apple-darwin --bundles dmg
+                    - os: windows-latest
+                      rust: x86_64-pc-windows-msvc
+                      flags: --bundles nsis
+                    - os: ubuntu-22.04
+                      rust: x86_64-unknown-linux-gnu
+                      flags: --bundles deb,appimage
+
+        runs-on: ${{ matrix.os }}
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: ${{ matrix.rust }}
+
+            - name: Install Linux libraries
+              if: runner.os == 'Linux'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y \
+                      libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+                      libayatana-appindicator3-dev librsvg2-dev \
+                      gstreamer1.0-plugins-good \
+                      gstreamer1.0-plugins-bad \
+                      gstreamer1.0-libav
+
+            - name: Fetch the recordings
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release download "$AUDIO_RELEASE" \
+                      --pattern conav-audio.tar
+                  tar -xf conav-audio.tar -C web/public
+                  rm conav-audio.tar
+
+            - name: Build
+              shell: bash
+              working-directory: web
+              run: |
+                  npm ci
+                  npx tauri build ${{ matrix.flags }}
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: conav-${{ runner.os }}
+                  if-no-files-found: error
+                  compression-level: 0
+                  path: |
+                      web/src-tauri/target/**/bundle/dmg/*.dmg
+                      web/src-tauri/target/**/bundle/nsis/*.exe
+                      web/src-tauri/target/**/bundle/deb/*.deb
+                      web/src-tauri/target/**/bundle/appimage/*.AppImage
