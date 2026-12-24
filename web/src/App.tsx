@@ -17,6 +17,7 @@ import {
 
 import { Choice } from "./Choice";
 import { ChordMap } from "./ChordMap";
+import { FollowView } from "./FollowView";
 import { formatCount } from "./format";
 import {
     composersOf,
@@ -25,12 +26,14 @@ import {
     type Filters,
     type Graph,
     orderClips,
+    type Piece,
     pieceOf,
 } from "./graph";
 import { Header } from "./Header";
 import { loadTypeface } from "./labelSize";
 import { MotionPicker } from "./MotionPicker";
 import { Panel } from "./Panel";
+import { PiecePicker } from "./PiecePicker";
 import { PlayerBar } from "./PlayerBar";
 import { useSetting } from "./preferences";
 import { Sources } from "./Sources";
@@ -44,6 +47,7 @@ const SIZES = { common: 40, more: 80, all: Infinity };
 const MOVE_LIMIT = { wide: 12, narrow: 8 };
 
 type MapSize = keyof typeof SIZES;
+type Following = { piece: Piece; startAt: number };
 
 async function loadGraph(): Promise<Graph> {
     const response = await fetch("graph.json");
@@ -101,6 +105,8 @@ function Navigator({ graph }: { graph: Graph }) {
     const [showsAllMoves, setShowsAllMoves] = useState(false);
     const [areMovesOpen, setAreMovesOpen] = useState(false);
     const [areSourcesOpen, setAreSourcesOpen] = useState(false);
+    const [following, setFollowing] = useState<Following | null>(null);
+    const [isPickerOpen, setIsPickerOpen] = useState(false);
     const [isDark, setIsDark] = useIsDark();
     const isWide = useIsWide();
 
@@ -145,8 +151,15 @@ function Navigator({ graph }: { graph: Graph }) {
         setPlayRequest((request) => request + 1);
     }
 
+    function follow(piece: Piece, startAt: number): void {
+        player.stop();
+        setIsPickerOpen(false);
+        setFollowing({ piece, startAt });
+    }
+
     function changeFilters(next: Filters): void {
         player.stop();
+        setFollowing(null);
         setFilters(next);
     }
 
@@ -215,71 +228,100 @@ function Navigator({ graph }: { graph: Graph }) {
                 onDark={setIsDark}
                 onHeardBass={changeHeardBass}
                 onSources={() => setAreSourcesOpen(true)}
+                onFollow={() => setIsPickerOpen(true)}
             />
 
-            <main className="stage">
-                <div className="stage-bar">
-                    {selected ? (
-                        <MoveControls
-                            count={moves.length}
-                            limit={moveLimit}
-                            isWide={isWide}
-                            showsAll={showsAllMoves}
-                            onShowAll={setShowsAllMoves}
-                            onBack={() => select(null)}
-                        />
-                    ) : (
-                        <SizeControls
-                            mapSize={mapSize}
-                            chordCount={filtered.counts.size}
-                            onMapSize={setMapSize}
-                        />
-                    )}
-
-                    {isWide && <MotionPicker />}
-                    {!isWide && (
-                        <MovesDrawer
-                            isOpen={areMovesOpen}
-                            onOpenChange={setAreMovesOpen}
-                        >
-                            {panel}
-                        </MovesDrawer>
-                    )}
-                </div>
-
-                <ChordMap
+            {following ? (
+                <FollowView
+                    key={`${following.piece.id} ${following.startAt}`}
                     graph={graph}
-                    filtered={filtered}
+                    piece={following.piece}
+                    startAt={following.startAt}
                     naming={naming}
-                    visibleCount={SIZES[mapSize]}
-                    selected={selected}
-                    active={active}
-                    sounding={sounding}
-                    player={player}
-                    composer={composer}
-                    tintsEveryLine={onlyComposer !== undefined}
-                    moves={moves}
-                    moveLimit={moveLimit}
-                    showsAllMoves={showsAllMoves}
-                    onSelect={select}
-                    onPlay={playEdge}
+                    isWide={isWide}
+                    onExit={() => setFollowing(null)}
                 />
-            </main>
+            ) : (
+                <>
+                    <main className="stage">
+                        <div className="stage-bar">
+                            {selected ? (
+                                <MoveControls
+                                    count={moves.length}
+                                    limit={moveLimit}
+                                    isWide={isWide}
+                                    showsAll={showsAllMoves}
+                                    onShowAll={setShowsAllMoves}
+                                    onBack={() => select(null)}
+                                />
+                            ) : (
+                                <SizeControls
+                                    mapSize={mapSize}
+                                    chordCount={filtered.counts.size}
+                                    onMapSize={setMapSize}
+                                />
+                            )}
 
-            {isWide && (
-                <aside aria-label="Moves">
-                    <div className="side-scroll">{panel}</div>
-                </aside>
+                            {isWide && <MotionPicker />}
+                            {!isWide && (
+                                <MovesDrawer
+                                    isOpen={areMovesOpen}
+                                    onOpenChange={setAreMovesOpen}
+                                >
+                                    {panel}
+                                </MovesDrawer>
+                            )}
+                        </div>
+
+                        <ChordMap
+                            graph={graph}
+                            filtered={filtered}
+                            naming={naming}
+                            visibleCount={SIZES[mapSize]}
+                            selected={selected}
+                            active={active}
+                            sounding={sounding}
+                            player={player}
+                            composer={composer}
+                            tintsEveryLine={onlyComposer !== undefined}
+                            moves={moves}
+                            moveLimit={moveLimit}
+                            showsAllMoves={showsAllMoves}
+                            onSelect={select}
+                            onPlay={playEdge}
+                        />
+                    </main>
+
+                    {isWide && (
+                        <aside aria-label="Moves">
+                            <div className="side-scroll">{panel}</div>
+                        </aside>
+                    )}
+
+                    <PlayerBar
+                        graph={graph}
+                        naming={naming}
+                        active={active}
+                        clips={clips}
+                        player={player}
+                        onSelect={select}
+                        onEveryBass={playEveryBass}
+                        onFollow={(clip) =>
+                            follow(
+                                pieceOf(graph, clip.piece),
+                                clip.start,
+                            )
+                        }
+                    />
+                </>
             )}
 
-            <PlayerBar
+            <PiecePicker
                 graph={graph}
-                naming={naming}
-                active={active}
-                clips={clips}
-                player={player}
-                onSelect={select}
-                onEveryBass={playEveryBass}
+                filters={filters}
+                isOpen={isPickerOpen}
+                onOpenChange={setIsPickerOpen}
+                onPick={(piece) => follow(piece, 0)}
             />
 
             <Sources

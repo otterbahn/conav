@@ -1,6 +1,7 @@
 import {
     Play,
     Repeat1,
+    Route,
     SkipBack,
     SkipForward,
     Snail,
@@ -25,6 +26,7 @@ type Props = {
     player: Player;
     onSelect: (node: string) => void;
     onEveryBass: () => void;
+    onFollow: (clip: Change) => void;
 };
 
 /** Stays on screen, and shows the clip that is playing. */
@@ -135,6 +137,14 @@ export function PlayerBar(props: Props) {
                 </Toggle>
             </div>
             <div className="follow">
+                <Button
+                    variant="outline"
+                    aria-label="Follow this piece"
+                    onClick={() => props.onFollow(clip)}
+                >
+                    <Route />
+                    <span className="wide-only">Follow this piece</span>
+                </Button>
                 <Button
                     variant="outline"
                     onClick={() => props.onSelect(active.to)}

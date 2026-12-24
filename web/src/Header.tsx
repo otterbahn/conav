@@ -1,5 +1,6 @@
 import {
     Moon,
+    Route,
     SlidersHorizontal,
     Sun,
 } from "lucide-react";
@@ -46,6 +47,7 @@ type Props = {
     onDark: (isDark: boolean) => void;
     onHeardBass: (isOn: boolean) => void;
     onSources: () => void;
+    onFollow: () => void;
 };
 
 export function Header(props: Props) {
@@ -55,6 +57,18 @@ export function Header(props: Props) {
         <header className="header">
             <h1>Conav</h1>
             <ComposerSelect {...props} />
+            <Button
+                variant="outline"
+                size={props.isWide ? "default" : "icon-lg"}
+                aria-label="Follow a piece"
+                onClick={props.onFollow}
+            >
+                <Route />
+                {props.isWide && (
+                    <span className="roomy-only">Follow a piece</span>
+                )}
+            </Button>
+
             {props.isWide ? (
                 <>
                     <ModeChoice

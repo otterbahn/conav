@@ -1,0 +1,152 @@
+import { ArrowLeft, ListMusic } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+    Drawer,
+    DrawerContent,
+    DrawerDescription,
+    DrawerTitle,
+    DrawerTrigger,
+} from "@/components/ui/drawer";
+
+import { FollowBar } from "./FollowBar";
+import { FollowMap } from "./FollowMap";
+import { FollowPanel } from "./FollowPanel";
+import type { Graph, Piece } from "./graph";
+import { MotionPicker } from "./MotionPicker";
+import type { Naming } from "./notation";
+import { type PiecePath, useFollow } from "./useFollow";
+
+const NO_PATH: PiecePath = { duration: 0, chords: [] };
+
+async function loadPath(piece: Piece): Promise<PiecePath> {
+    const response = await fetch(`paths/${piece.id}.json`);
+
+    if (!response.ok) throw new Error(response.statusText);
+
+    return response.json();
+}
+
+/** Plays one whole recording while its chords draw a path. */
+export function FollowView(props: {
+    graph: Graph;
+    piece: Piece;
+    startAt: number;
+    naming: Naming;
+    isWide: boolean;
+    onExit: () => void;
+}) {
+    const { graph, piece, naming, isWide } = props;
+    const [path, setPath] = useState(NO_PATH);
+    const [loadError, setLoadError] = useState("");
+    const steps = path.chords;
+    const follower = useFollow(piece.audio, steps, props.startAt);
+    const error = loadError || follower.error;
+
+    useEffect(() => {
+        let isCurrent = true;
+
+        loadPath(piece).then(
+            (loaded) => isCurrent && setPath(loaded),
+            () => isCurrent && setLoadError("This piece did not load."),
+        );
+
+        return () => {
+            isCurrent = false;
+        };
+    }, [piece]);
+
+    /** Jumps to the next time a chord comes, or else to its first. */
+    function jumpTo(node: string): void {
+        const later = steps.findIndex(
+            (step, i) => i > follower.index && step.node === node,
+        );
+        const index =
+            later < 0 ? steps.findIndex((s) => s.node === node) : later;
+
+        follower.seek(steps[index].start);
+    }
+
+    const panel = (
+        <FollowPanel
+            graph={graph}
+            piece={piece}
+            steps={steps}
+            index={follower.index}
+            naming={naming}
+            onSeek={follower.seek}
+        />
+    );
+
+    return (
+        <>
+            <main className="stage">
+                <div className="stage-bar">
+                    <Button
+                        variant="outline"
+                        aria-label="All chords"
+                        onClick={props.onExit}
+                    >
+                        <ArrowLeft />
+                        {isWide && "All chords"}
+                    </Button>
+                    <p className="follow-title">
+                        <span
+                            className="swatch"
+                            data-composer={piece.composer}
+                        />
+                        <strong>{piece.composer}</strong>, {piece.title}
+                    </p>
+                    {isWide && <MotionPicker />}
+                    {!isWide && (
+                        <Drawer>
+                            <DrawerTrigger asChild>
+                                <Button
+                                    className="moves-button"
+                                    variant="outline"
+                                >
+                                    <ListMusic />
+                                    Chords
+                                </Button>
+                            </DrawerTrigger>
+                            <DrawerContent className="moves-drawer">
+                                <DrawerTitle className="sr-only">
+                                    Chords
+                                </DrawerTitle>
+                                <DrawerDescription className="sr-only">
+                                    Every chord in the order it is played
+                                </DrawerDescription>
+                                {panel}
+                            </DrawerContent>
+                        </Drawer>
+                    )}
+                </div>
+                <FollowMap
+                    graph={graph}
+                    composer={piece.composer}
+                    steps={steps}
+                    follower={follower}
+                    naming={naming}
+                    onJump={jumpTo}
+                />
+            </main>
+
+            {isWide && (
+                <aside aria-label="Chords">
+                    <div className="side-scroll">{panel}</div>
+                </aside>
+            )}
+
+            <FollowBar
+                graph={graph}
+                piece={piece}
+                steps={steps}
+                duration={path.duration}
+                follower={follower}
+                naming={naming}
+                error={error}
+            />
+        </>
+    );
+}

@@ -60,8 +60,8 @@ about 1.5 GB. `align` takes about twenty minutes. `scores` needs
 4. `scores.py` converts each score to MusicXML and removes its printed
    chord symbols, since the app names chords itself.
 5. `build.py` lists every change and writes `web/public/graph.json`. It
-   also writes every chord of each piece, in order, to `web/public/paths`.
-   `bars.py` finds the written bars that show each
+   also writes every chord of each piece, in order, to `web/public/paths`
+   for "Follow a piece". `bars.py` finds the written bars that show each
    change, through any repeats the pianist took.
 6. The React app in `web` filters the changes and plays them.
 
