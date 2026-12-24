@@ -1,0 +1,1101 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Conav Mono is JuliaMono, cut down to the characters used here. */
+@font-face {
+    font-family: "Conav Mono";
+    src: url("./fonts/conav-mono-regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Conav Mono";
+    src: url("./fonts/conav-mono-medium.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Conav Mono";
+    src: url("./fonts/conav-mono-semibold.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+}
+
+:root {
+    --typeface: "Conav Mono", ui-monospace, Menlo, monospace;
+
+    /* shadcn's neutral theme, unchanged. */
+    --radius: 0.625rem;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+
+    /* The map and its chords. */
+    --stage: oklch(0.97 0 0);
+    --sheet: oklch(1 0 0);
+    --chord-line: oklch(0.87 0 0);
+
+    /* The strip of felt behind a piano's keys, and what it touches. */
+    --felt: #a81e3c;
+    --on-felt: #ffffff;
+    --sounding: #ffc82e;
+    --on-sounding: oklch(0.145 0 0);
+
+    --ivory: #ffffff;
+    --ebony: oklch(0.205 0 0);
+    --key-gap: oklch(0.8 0 0);
+
+    /* Neighbours differ in lightness as well as hue, for colour-blind
+       readers. The order follows the order of the bars. */
+    --bach: #437ff2;
+    --beethoven: #31077d;
+    --chopin: #a845ae;
+    --liszt: #653504;
+    --grieg: #209271;
+    --debussy: #02525f;
+    --medtner: #af880c;
+    --rachmaninoff: #4f012b;
+    --pop: #af4b0f;
+}
+
+.switching-theme * {
+    transition: none !important;
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+
+    --stage: oklch(0.175 0 0);
+    --sheet: oklch(0.269 0 0);
+    --chord-line: oklch(1 0 0 / 15%);
+
+    --felt: #cb3a57;
+
+    --ivory: oklch(0.9 0 0);
+    --ebony: oklch(0.145 0 0);
+    --key-gap: oklch(0.145 0 0);
+
+    --bach: #9abefe;
+    --beethoven: #8872ea;
+    --chopin: #fbdbfb;
+    --liszt: #ab7618;
+    --grieg: #3befa0;
+    --debussy: #20a4bf;
+    --medtner: #ece75a;
+    --rachmaninoff: #cb5f89;
+    --pop: #fe8923;
+}
+
+@theme inline {
+    --font-sans: var(--typeface);
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+}
+
+@layer base {
+    * {
+        border-color: var(--border);
+    }
+
+    html,
+    body {
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
+    body {
+        background: var(--background);
+        color: var(--foreground);
+        font: 400 0.875rem/1.5 var(--typeface);
+        font-synthesis: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button:not(:disabled),
+    [role="switch"] {
+        cursor: pointer;
+    }
+
+    h1,
+    h2,
+    h3,
+    strong {
+        font-weight: 600;
+    }
+}
+
+:is(button, a):not([data-slot]):focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
+    box-shadow: 0 0 0 1px var(--ring);
+}
+
+.notice {
+    padding: 2rem;
+}
+
+/* Layout */
+
+.app {
+    display: grid;
+    grid-template:
+        "header header" auto
+        "stage panel" minmax(0, 1fr)
+        "player player" auto
+        / minmax(0, 1fr) clamp(20rem, 27vw, 25rem);
+    height: 100dvh;
+}
+
+.app > aside {
+    display: flex;
+    grid-area: panel;
+    flex-direction: column;
+    min-height: 0;
+    border-left: 1px solid var(--border);
+}
+
+.header {
+    display: flex;
+    grid-area: header;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    padding-top: max(0.625rem, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--border);
+}
+
+.header h1 {
+    margin-right: 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+.header-end {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.header-end [data-slot="select-trigger"] {
+    max-width: 17rem;
+}
+
+/* Small laptops keep the icons and drop their words. */
+@media (max-width: 76rem) {
+    .header .roomy-only {
+        display: none;
+    }
+}
+
+/* Composer colours */
+
+[data-composer="Bach"] {
+    --composer: var(--bach);
+}
+
+[data-composer="Beethoven"] {
+    --composer: var(--beethoven);
+}
+
+[data-composer="Chopin"] {
+    --composer: var(--chopin);
+}
+
+[data-composer="Liszt"] {
+    --composer: var(--liszt);
+}
+
+[data-composer="Grieg"] {
+    --composer: var(--grieg);
+}
+
+[data-composer="Debussy"] {
+    --composer: var(--debussy);
+}
+
+[data-composer="Medtner"] {
+    --composer: var(--medtner);
+}
+
+[data-composer="Rachmaninoff"] {
+    --composer: var(--rachmaninoff);
+}
+
+[data-composer="Pop"] {
+    --composer: var(--pop);
+}
+
+.swatch {
+    display: inline-block;
+    flex: none;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.4em;
+    border-radius: 50%;
+    background: var(--composer);
+}
+
+/* Chord names */
+
+.chord-name {
+    display: inline-flex;
+    align-items: center;
+    white-space: pre;
+}
+
+.chord-name.two-line {
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.numeral {
+    display: inline-flex;
+    align-items: center;
+}
+
+.figure {
+    display: inline-flex;
+    flex-direction: column;
+    margin: 0 0.08em;
+    font-size: 0.62em;
+    line-height: 0.95;
+    text-align: right;
+}
+
+.figure.single {
+    align-self: flex-start;
+}
+
+/* A hat marks a scale degree. Few fonts place one well over a figure. */
+.hat {
+    position: relative;
+}
+
+.hat::before {
+    position: absolute;
+    top: -0.5em;
+    right: 0;
+    left: 0;
+    line-height: 1;
+    text-align: center;
+    content: "^" / "";
+}
+
+.system-option {
+    display: grid;
+}
+
+.system-option small {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+}
+
+/* Map */
+
+.stage {
+    position: relative;
+    display: flex;
+    grid-area: stage;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--stage);
+}
+
+.stage-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+}
+
+.moves-button {
+    margin-left: auto;
+}
+
+.map-frame {
+    /* Lines take the colour of the composer who is playing. */
+    --line: var(--composer, var(--felt));
+
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* The light lies behind the chords, so they stay easy to read. */
+.motion {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.motion canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* Light that falls on the keys lies over them. */
+.motion-keys {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    pointer-events: none;
+}
+
+.stage-bar .motion-picker {
+    margin-left: auto;
+}
+
+/* Reversed, so the map opens at the keys and grows upward. */
+.map-scroller {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column-reverse;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.map {
+    position: relative;
+    flex: none;
+
+    /* Touch areas and curves at the sides must not make it scroll. */
+    overflow-x: clip;
+}
+
+.stacks {
+    position: relative;
+}
+
+.edges {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+}
+
+.edge {
+    cursor: pointer;
+}
+
+.edge path {
+    fill: none;
+}
+
+.edge-target {
+    stroke: transparent;
+    stroke-width: 18;
+}
+
+.edge-line {
+    stroke: var(--foreground);
+    stroke-linecap: round;
+}
+
+.edge:hover .edge-line {
+    stroke-opacity: 1;
+}
+
+[data-tints] .edge-line,
+[data-tints] .trail path,
+.edge.active .edge-line {
+    stroke: var(--line);
+}
+
+/* Styled like an outline button. Common chords are the brightest. */
+.chord {
+    --face: color-mix(
+        in oklab,
+        var(--sheet) calc(45% + 0.55 * var(--strength)),
+        var(--stage)
+    );
+
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    height: 36px;
+    margin-bottom: -18px;
+    border: 1px solid var(--chord-line);
+    border-radius: var(--radius-md);
+    background: var(--face);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+    line-height: 1;
+}
+
+.chord:hover {
+    border-color: var(--ring);
+}
+
+.chord.selected {
+    border-color: transparent;
+    background: var(--felt);
+    color: var(--on-felt);
+}
+
+.chord.sounding {
+    border-color: transparent;
+    background: var(--sounding);
+    color: var(--on-sounding);
+}
+
+/* Faint but solid, so no line shows through. */
+.chord.ahead {
+    border-color: color-mix(in oklab, var(--chord-line) 40%, transparent);
+    background: color-mix(in oklab, var(--sheet) 40%, var(--stage));
+    box-shadow: none;
+    color: color-mix(in oklab, var(--foreground) 40%, var(--stage));
+}
+
+.play-badge {
+    position: absolute;
+    bottom: -12px;
+    left: -24px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 24px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+/* A larger area to touch than to see. */
+.play-badge::after {
+    position: absolute;
+    inset: -8px -10px 0;
+    content: "";
+}
+
+.play-badge:hover,
+.play-badge[aria-pressed="true"] {
+    background: var(--felt);
+    color: var(--on-felt);
+}
+
+.sliding .chord,
+.sliding .play-badge {
+    animation: appear 200ms ease-out;
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Starts blank but solid, so lines never show through. */
+@keyframes appear {
+    from {
+        border-color: transparent;
+        background: var(--stage);
+        color: transparent;
+    }
+}
+
+/* The moving line */
+
+.trail {
+    pointer-events: none;
+}
+
+.trail path {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-linecap: round;
+}
+
+.trail .trail-recent,
+.trail .trail-next {
+    stroke: var(--line);
+}
+
+.trail .trail-recent {
+    stroke-width: 3;
+}
+
+/* The gap is longer than the line, so only one end ever shows. */
+.trail .trail-next {
+    stroke-dasharray: 1 2;
+}
+
+.edge.animated .edge-line {
+    stroke-opacity: 0.2;
+}
+
+/* A chord rings when the music lands on it. */
+.chord.sounding::after {
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--sounding);
+    border-radius: inherit;
+    animation: ring 600ms ease-out both;
+    content: "";
+    pointer-events: none;
+}
+
+.chord.sounding .chord-name {
+    animation: land 380ms cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+@keyframes ring {
+    to {
+        opacity: 0;
+        scale: 1.35 1.9;
+    }
+}
+
+@keyframes land {
+    from {
+        scale: 0.8;
+    }
+
+    45% {
+        scale: 1.18;
+    }
+}
+
+/* Keyboard */
+
+.keyboard {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    border-top: 5px solid var(--felt);
+    background: var(--key-gap);
+}
+
+.key {
+    --lit: var(--felt);
+    --on-lit: var(--on-felt);
+
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 0.5rem;
+    line-height: 1.15;
+    transition: background-color 60ms;
+}
+
+.sounding .key {
+    --lit: var(--sounding);
+    --on-lit: var(--on-sounding);
+}
+
+.key.white {
+    bottom: 0;
+    border-right: 1px solid var(--key-gap);
+    border-radius: 0 0 6px 6px;
+    background: var(--ivory);
+    color: oklch(0.145 0 0);
+}
+
+.key.black {
+    border-radius: 0 0 5px 5px;
+    background: var(--ebony);
+    color: #ffffff;
+}
+
+.key.white.tone {
+    background: color-mix(in oklab, var(--lit) 32%, var(--ivory));
+}
+
+.key.black.tone {
+    background: color-mix(in oklab, var(--lit) 48%, var(--ebony));
+}
+
+.key.bass.bass {
+    background: var(--lit);
+    color: var(--on-lit);
+}
+
+.degree {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.side-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Panel */
+
+.panel {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1rem 1.25rem 1.5rem;
+}
+
+.panel h2 {
+    font-size: 1.125rem;
+    line-height: 1.35;
+}
+
+.panel h3 {
+    font-size: 0.875rem;
+}
+
+.chord-heading p,
+.empty {
+    margin-top: 0.375rem;
+    color: var(--muted-foreground);
+}
+
+.chord-heading .chord-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    font-size: 2.25rem;
+    line-height: 1.1;
+}
+
+.composer-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.875rem;
+    margin: 0.375rem 0 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+}
+
+.moves {
+    margin-inline: -0.625rem;
+}
+
+.move {
+    display: grid;
+    grid-template-columns: auto 1fr 3rem;
+    align-items: baseline;
+    gap: 0.3125rem 0.75rem;
+    width: 100%;
+    padding: 0.5625rem 0.625rem;
+    border-radius: var(--radius-md);
+    text-align: left;
+}
+
+.move:hover,
+.move[aria-pressed="true"] {
+    background: var(--accent);
+}
+
+.move:focus-visible {
+    outline-offset: -3px;
+}
+
+.move-name {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.to {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.move-count {
+    grid-column: 2;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    text-align: right;
+}
+
+.move-count:nth-last-child(2):not(:has(+ .move-share)) {
+    grid-column: 2 / -1;
+}
+
+.move-share {
+    text-align: right;
+}
+
+.bar {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 1px;
+    height: 7px;
+}
+
+.bar span {
+    flex-basis: 0;
+    background: var(--composer);
+}
+
+.bar.short {
+    gap: 0;
+}
+
+.move-breakdown {
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
+}
+
+.show-all {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.panel-footer {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.switch-setting {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.switch-setting button {
+    margin-top: 0.125rem;
+}
+
+/* Player */
+
+.player {
+    display: grid;
+    grid-area: player;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    min-height: 5rem;
+    padding: 0.625rem 1.25rem;
+    padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+}
+
+.player.idle {
+    display: flex;
+    color: var(--muted-foreground);
+}
+
+.transport {
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.player-move {
+    display: flex;
+    grid-row: 1;
+    grid-column: 2;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.player-move > span:not(.to) {
+    padding: 0.3125rem 0.5rem;
+    border-radius: var(--radius-md);
+}
+
+.player-move .on {
+    background: var(--sounding);
+    color: var(--on-sounding);
+}
+
+.player-clip {
+    grid-row: 1;
+    grid-column: 3;
+    font-size: 0.875rem;
+    line-height: 1.35;
+}
+
+.player-place,
+.player-position {
+    color: var(--muted-foreground);
+}
+
+.player-options {
+    display: flex;
+    grid-row: 1;
+    grid-column: 4;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.player-position {
+    margin-right: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.clip-timeline {
+    position: relative;
+    grid-row: 2;
+    grid-column: 2 / 4;
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--muted);
+    cursor: pointer;
+}
+
+/* Easier to press than it looks. */
+.clip-timeline::before {
+    position: absolute;
+    inset: -0.5rem 0;
+    content: "";
+}
+
+.part {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    margin-inline: 1px;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--foreground) 25%, transparent);
+}
+
+.part.on {
+    background: var(--sounding);
+}
+
+.clip-head {
+    position: absolute;
+    top: -0.25rem;
+    width: 3px;
+    height: 1rem;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--foreground);
+}
+
+.player .follow {
+    grid-row: 1;
+    grid-column: 5;
+}
+
+.player div.follow {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Settings and sources */
+
+.settings {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    padding: 0 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+}
+
+.settings h3:not(:first-child) {
+    margin-top: 0.5rem;
+}
+
+.settings .switch-setting + button {
+    margin-top: 0.75rem;
+}
+
+.sources {
+    max-height: 85dvh;
+    overflow-y: auto;
+}
+
+.credits {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.credits a {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.moves-drawer .panel {
+    overflow-y: auto;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+/* Phones and tablets: the map fills the screen, the player sits under
+   it, and the moves are in a drawer. */
+@media (max-width: 59.99rem) {
+    .app {
+        grid-template:
+            "header" auto
+            "stage" minmax(0, 1fr)
+            "player" auto
+            / minmax(0, 1fr);
+    }
+
+    .header {
+        padding-inline: 1rem;
+    }
+
+    .stage-bar {
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+/* On a narrow screen the player's parts sit on three lines. */
+@media (max-width: 47.99rem) {
+    .player {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0.25rem 0.75rem;
+        padding-inline: 0.75rem;
+    }
+
+    .player.idle {
+        min-height: 3.5rem;
+        padding-inline: 1rem;
+    }
+
+    .player-move {
+        grid-area: 1 / 1 / auto / 3;
+        font-size: 1rem;
+    }
+
+    .player-options {
+        grid-area: 1 / 3;
+    }
+
+    .player-position {
+        margin-right: 0;
+    }
+
+    .clip-timeline {
+        grid-area: 3 / 1 / auto / -1;
+        margin: 0.25rem 0.5rem 0.5rem;
+    }
+
+    .player-clip {
+        grid-area: 2 / 1 / auto / -1;
+
+        /* Three lines, so the map holds still from clip to clip. */
+        min-height: 4.05em;
+        padding-inline: 0.5rem;
+    }
+
+    .transport {
+        grid-area: 4 / 1;
+        gap: 0.5rem;
+    }
+
+    .player .follow {
+        grid-area: 4 / 2 / auto / -1;
+        justify-self: end;
+    }
+
+    .wide-only {
+        display: none;
+    }
+}
+
+/* Touch screens get taller controls. */
+@media (pointer: coarse) {
+    [data-slot="toggle-group-item"],
+    [data-slot="select-trigger"][data-size],
+    .stage-bar > button {
+        height: 2.75rem;
+    }
+
+    .transport button {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
+
+/* Phones on their side have very little height. */
+@media (max-height: 30rem) {
+    .header,
+    .stage-bar {
+        padding-block: 0.25rem;
+    }
+
+    .player {
+        min-height: 0;
+        padding-block: 0.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+    }
+}
