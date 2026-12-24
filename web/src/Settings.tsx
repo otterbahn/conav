@@ -13,6 +13,8 @@ import { Choice } from "./Choice";
 import type { Filters, Graph } from "./graph";
 import { GroupExplanation } from "./GroupToggle";
 import { type Naming, SYSTEMS } from "./notation";
+import { useSetting } from "./preferences";
+import { LETTER_KEYS, type LetterKey } from "./transpose";
 
 type Mode = Filters["mode"];
 
@@ -42,20 +44,49 @@ export function NamingChoice(props: {
     const current = SYSTEMS.find((s) => s.naming === props.naming)!;
 
     return (
+        <div className="naming-choice">
+            <Select
+                value={props.naming}
+                onValueChange={(naming) => props.onChange(naming as Naming)}
+            >
+                <SelectTrigger className="min-w-0" aria-label="Chord system">
+                    <SelectValue>{current.label}</SelectValue>
+                </SelectTrigger>
+                <SelectContent position="popper" align="end">
+                    {SYSTEMS.map(({ naming, label, about }) => (
+                        <SelectItem key={naming} value={naming}>
+                            <span className="system-option">
+                                {label}
+                                <small>{about}</small>
+                            </span>
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            {props.naming === "letters" && <LetterKeyChoice />}
+        </div>
+    );
+}
+
+/** Picks the key that letters are written in. The sound stays as it is. */
+function LetterKeyChoice() {
+    const [letterKey, setLetterKey] = useSetting("letterKey");
+
+    return (
         <Select
-            value={props.naming}
-            onValueChange={(naming) => props.onChange(naming as Naming)}
+            value={letterKey}
+            onValueChange={(key) => setLetterKey(key as LetterKey)}
         >
-            <SelectTrigger className="min-w-0" aria-label="Chord system">
-                <SelectValue>{current.label}</SelectValue>
+            <SelectTrigger
+                aria-label="Key for letters"
+                title="Key for letters. The recordings keep their own keys."
+            >
+                <SelectValue>in {letterKey}</SelectValue>
             </SelectTrigger>
             <SelectContent position="popper" align="end">
-                {SYSTEMS.map(({ naming, label, about }) => (
-                    <SelectItem key={naming} value={naming}>
-                        <span className="system-option">
-                            {label}
-                            <small>{about}</small>
-                        </span>
+                {LETTER_KEYS.map((key) => (
+                    <SelectItem key={key} value={key}>
+                        {key}
                     </SelectItem>
                 ))}
             </SelectContent>

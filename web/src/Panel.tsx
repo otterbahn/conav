@@ -15,7 +15,9 @@ import {
 } from "./graph";
 import { strongestMoves } from "./mapLayout";
 import type { Naming } from "./notation";
+import { useSetting } from "./preferences";
 import { BassSetting } from "./Settings";
+import { transposeNote } from "./transpose";
 
 const OPENING_SUGGESTIONS = 10;
 
@@ -159,9 +161,10 @@ function ChordHeading(props: Props & { node: string }) {
     const { graph, filtered, node } = props;
     const name = graph.nodes[node];
     const bass = bassOf(node);
+    const [letterKey] = useSetting("letterKey");
     const place =
         props.naming === "letters"
-            ? KEY_NAMES[bass]
+            ? transposeNote(KEY_NAMES[bass], letterKey)
             : `scale degree ${DEGREE_NAMES[bass]}`;
 
     return (

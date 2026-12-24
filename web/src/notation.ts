@@ -95,8 +95,8 @@ export const SYSTEMS: { naming: Naming; label: string; about: string }[] = [
     },
     {
         naming: "letters",
-        label: "Letters in C",
-        about: "Every chord as if the key were C",
+        label: "Letters",
+        about: "Every chord written out in the key you pick",
     },
 ];
 

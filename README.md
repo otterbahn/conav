@@ -13,12 +13,16 @@ over G and F over G are written:
 | M-Notation, scale degrees | ♭VIΔ:5̂ | IV:5̂ |
 | M-Notation, altered tones | ♭VIΔ:7 | IV:♭♭3 |
 | Classical figures | ♭VI with maj4 over 2 | IV/V |
-| Letters in C | A♭maj7/G | F/G |
+| Letters | A♭maj7/G | F/G |
+
+Letters can be written in any key. In E♭, the same two chords are
+C♭maj7/B♭ and A♭/B♭. The piano then starts on the home note. Recordings
+and scores keep their own keys.
 
 "Group as sevenths" shows simple chords as their richer sevenths, so ii
 joins ii⁷. It changes only the display, never the data.
 
-The chord system, motion look, theme, grouping and bass filter
+The chord system, its key, motion look, theme, grouping and bass filter
 are saved in the browser under one name, `conav-settings`. Each motion
 look is a WebGL shader in `web/src/looks`.
 

@@ -19,6 +19,7 @@ import type { Graph, Piece } from "./graph";
 import { type Grouping, groupSteps } from "./grouping";
 import { MotionPicker } from "./MotionPicker";
 import type { Naming } from "./notation";
+import { useSetting } from "./preferences";
 import { type PiecePath, useFollow } from "./useFollow";
 
 const NO_PATH: PiecePath = { duration: 0, chords: [], bars: [] };
@@ -42,6 +43,7 @@ export function FollowView(props: {
     onExit: () => void;
 }) {
     const { graph, piece, naming, isWide } = props;
+    const [letterKey] = useSetting("letterKey");
     const [path, setPath] = useState(NO_PATH);
     const [loadError, setLoadError] = useState("");
     const steps = useMemo(
@@ -151,6 +153,7 @@ export function FollowView(props: {
                     steps={steps}
                     follower={follower}
                     naming={naming}
+                    letterKey={letterKey}
                     onJump={jumpTo}
                 />
             </main>

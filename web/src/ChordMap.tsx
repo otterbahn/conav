@@ -31,6 +31,7 @@ import {
 } from "./mapLayout";
 import { type Motion, MotionCanvas, useShaders } from "./MotionCanvas";
 import { type Naming, spokenName } from "./notation";
+import { useSetting } from "./preferences";
 import { TravellingLine } from "./TravellingLine";
 import type { Player } from "./usePlayer";
 import { easeUntil } from "./useFrame";
@@ -71,6 +72,7 @@ type Props = {
 
 export function ChordMap(props: Props) {
     const { graph, filtered, naming, selected, active, sounding } = props;
+    const [letterKey] = useSetting("letterKey");
     const { player } = props;
     const { moves, moveLimit } = props;
     const scroller = useRef<HTMLDivElement>(null);
@@ -305,6 +307,7 @@ export function ChordMap(props: Props) {
                             chord={props.played ?? selected}
                             isSounding={sounding !== null}
                             naming={naming}
+                            letterKey={letterKey}
                         />
                     </div>
                 )}

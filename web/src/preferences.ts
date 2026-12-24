@@ -2,12 +2,14 @@ import { useSyncExternalStore } from "react";
 
 import { LOOKS } from "./look";
 import { SYSTEMS } from "./notation";
+import { LETTER_KEYS } from "./transpose";
 
 /** Everything the app remembers, under one key in local storage. */
 const STORAGE_KEY = "conav-settings";
 
 const CHOICES = {
     chordSystem: SYSTEMS.map((system) => system.naming),
+    letterKey: LETTER_KEYS,
     motion: LOOKS.map((look) => look.value),
     theme: ["system", "light", "dark"] as const,
     groupsAsSevenths: [false, true],

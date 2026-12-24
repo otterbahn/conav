@@ -337,6 +337,12 @@
     content: "^" / "";
 }
 
+.naming-choice {
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
 .system-option {
     display: grid;
 }

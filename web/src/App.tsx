@@ -46,6 +46,7 @@ import { getSetting, saveSetting, useSetting } from "./preferences";
 import { ScoreExcerpt } from "./ScoreExcerpt";
 import { Sources } from "./Sources";
 import { useIsDark } from "./theme";
+import { transposeNames } from "./transpose";
 import { usePlayer } from "./usePlayer";
 import { useIsWide } from "./useScreen";
 
@@ -100,21 +101,31 @@ export function App() {
     return <Navigator graph={graph} />;
 }
 
-function Navigator({ graph }: { graph: Graph }) {
+function Navigator({ graph: loaded }: { graph: Graph }) {
+    const [letterKey] = useSetting("letterKey");
+
+    // Only names change with the key; the music and its data do not.
+    const graph = useMemo(
+        () => ({
+            ...loaded,
+            nodes: transposeNames(loaded.nodes, letterKey),
+        }),
+        [loaded, letterKey],
+    );
     const [isGrouped, setIsGrouped] = useState(() =>
         getSetting("groupsAsSevenths"),
     );
     const [isRegrouping, startRegrouping] = useTransition();
-    const sevenths = useMemo(() => groupSevenths(graph), [graph]);
+    const sevenths = useMemo(() => groupSevenths(loaded), [loaded]);
     const grouping = isGrouped ? sevenths : NO_GROUPING;
 
     // This stays out of props. React's development tools compare every
     // change in them, which froze the page for over a second.
     const shown = useMemo(
-        () => (isGrouped ? groupGraph(graph, sevenths) : graph),
-        [graph, isGrouped, sevenths],
+        () => (isGrouped ? groupGraph(loaded, sevenths) : loaded),
+        [loaded, isGrouped, sevenths],
     );
-    const composers = useMemo(() => composersOf(graph), [graph]);
+    const composers = useMemo(() => composersOf(loaded), [loaded]);
     const [filters, setFilters] = useState<Filters>({
         composers,
         mode: "all",
