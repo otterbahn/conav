@@ -115,6 +115,3 @@ To add another [DCML corpus](https://github.com/DCMLab), list it in
 | Daniel Veesey, Beethoven [No. 5](https://archive.org/details/Beethovens_Sonata_No_5_in_C_Minor-2787) and [No. 6](https://archive.org/details/Beethovens_Sonata_No_6_in_F_Major-2789) | Recordings | No. 5 public domain; No. 6 CC BY-NC-SA 3.0 US |
 | [MAESTRO v3](https://magenta.tensorflow.org/datasets/maestro) | Medtner, Rachmaninoff and other Beethoven recordings | CC BY-NC-SA 4.0 |
 | [RWC Music Database](https://github.com/rwc-music/rwc-annotations) | Pop labels, scores and recordings | CC BY-NC 4.0 |
-
-**Everything except Bach is for non-commercial use only.** Remove it
-before any commercial release.
