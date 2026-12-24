@@ -158,7 +158,9 @@ export function FollowMap(props: {
                         <Keyboard
                             column={layout.column}
                             height={keysHeight}
-                            chord={sounding}
+                            chord={
+                                sounding && (steps[index].played ?? sounding)
+                            }
                             isSounding={isSounding}
                             naming={naming}
                         />

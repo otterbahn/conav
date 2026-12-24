@@ -31,6 +31,8 @@ export type Change = {
     modulates: boolean;
     pedal: boolean;
     heard: boolean;
+    /** The exact chords, when grouping shows others in their place. */
+    played?: { from: string; to: string };
 };
 
 export type Graph = {

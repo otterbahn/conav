@@ -23,12 +23,14 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
-import type { Filters } from "./graph";
+import type { Filters, Graph } from "./graph";
+import { GroupToggle } from "./GroupToggle";
 import { MotionPicker } from "./MotionPicker";
 import type { Naming } from "./notation";
 import {
     BassSetting,
     DarkSetting,
+    GroupSetting,
     ModeChoice,
     NamingChoice,
 } from "./Settings";
@@ -44,6 +46,10 @@ type Props = {
     onlyHeardBass: boolean;
     onFilters: (filters: Filters) => void;
     onNaming: (naming: Naming) => void;
+    names: Graph["nodes"];
+    isGrouped: boolean;
+    isRegrouping: boolean;
+    onGrouped: (isOn: boolean) => void;
     onDark: (isDark: boolean) => void;
     onHeardBass: (isOn: boolean) => void;
     onSources: () => void;
@@ -78,6 +84,13 @@ export function Header(props: Props) {
                         }
                     />
                     <div className="header-end">
+                        <GroupToggle
+                            names={props.names}
+                            naming={props.naming}
+                            isGrouped={props.isGrouped}
+                            isPending={props.isRegrouping}
+                            onGrouped={props.onGrouped}
+                        />
                         <NamingChoice
                             naming={props.naming}
                             onChange={props.onNaming}
@@ -170,6 +183,12 @@ function SettingsDrawer(props: Props) {
                     <NamingChoice
                         naming={props.naming}
                         onChange={props.onNaming}
+                    />
+                    <GroupSetting
+                        names={props.names}
+                        naming={props.naming}
+                        isOn={props.isGrouped !== props.isRegrouping}
+                        onChange={props.onGrouped}
                     />
                     <h3>Appearance</h3>
                     <DarkSetting

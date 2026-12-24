@@ -55,6 +55,8 @@ type Props = {
     selected: string | null;
     active: Edge | null;
     sounding: string | null;
+    /** The exact chord sounding, for the keys. */
+    played: string | null;
     player: Player;
     /** Whose colour the playing line takes. */
     composer: string | undefined;
@@ -300,7 +302,7 @@ export function ChordMap(props: Props) {
                         <Keyboard
                             column={layout.column}
                             height={keysHeight}
-                            chord={sounding ?? selected}
+                            chord={props.played ?? selected}
                             isSounding={sounding !== null}
                             naming={naming}
                         />

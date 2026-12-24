@@ -5,6 +5,8 @@ import { useFrame } from "./useFrame";
 /** One chord of a performance, named in the key of its moment. */
 export type Step = {
     node: string;
+    /** The exact chord, when grouping shows another in its place. */
+    played?: string;
     start: number;
     end: number;
     measure: string;

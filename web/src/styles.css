@@ -862,6 +862,12 @@
     font-size: 0.875rem;
 }
 
+.switch-setting small {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+}
+
 .switch-setting button {
     margin-top: 0.125rem;
 }

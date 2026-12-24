@@ -10,7 +10,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 
 import { Choice } from "./Choice";
-import type { Filters } from "./graph";
+import type { Filters, Graph } from "./graph";
+import { GroupExplanation } from "./GroupToggle";
 import { type Naming, SYSTEMS } from "./notation";
 
 type Mode = Filters["mode"];
@@ -75,6 +76,21 @@ export function BassSetting(props: SettingProps) {
 
 export function DarkSetting(props: SettingProps) {
     return <SwitchSetting {...props}>Dark mode</SwitchSetting>;
+}
+
+export function GroupSetting(
+    props: SettingProps & { names: Graph["nodes"]; naming: Naming },
+) {
+    const { names, naming } = props;
+
+    return (
+        <SwitchSetting isOn={props.isOn} onChange={props.onChange}>
+            Group as sevenths
+            <small>
+                <GroupExplanation names={names} naming={naming} />
+            </small>
+        </SwitchSetting>
+    );
 }
 
 function SwitchSetting(props: SettingProps & { children: ReactNode }) {

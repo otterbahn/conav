@@ -4,6 +4,7 @@ import {
     useEffect,
     useMemo,
     useState,
+    useTransition,
 } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -29,13 +30,18 @@ import {
     type Piece,
     pieceOf,
 } from "./graph";
+import {
+    groupGraph,
+    type Grouping,
+    groupSevenths,
+} from "./grouping";
 import { Header } from "./Header";
 import { loadTypeface } from "./labelSize";
 import { MotionPicker } from "./MotionPicker";
 import { Panel } from "./Panel";
 import { PiecePicker } from "./PiecePicker";
 import { PlayerBar } from "./PlayerBar";
-import { useSetting } from "./preferences";
+import { getSetting, saveSetting, useSetting } from "./preferences";
 import { Sources } from "./Sources";
 import { useIsDark } from "./theme";
 import { usePlayer } from "./usePlayer";
@@ -45,6 +51,8 @@ const SIZES = { common: 40, more: 80, all: Infinity };
 
 // How many moves show before the rest are asked for.
 const MOVE_LIMIT = { wide: 12, narrow: 8 };
+
+const NO_GROUPING: Grouping = new Map();
 
 type MapSize = keyof typeof SIZES;
 type Following = { piece: Piece; startAt: number };
@@ -91,6 +99,19 @@ export function App() {
 }
 
 function Navigator({ graph }: { graph: Graph }) {
+    const [isGrouped, setIsGrouped] = useState(() =>
+        getSetting("groupsAsSevenths"),
+    );
+    const [isRegrouping, startRegrouping] = useTransition();
+    const sevenths = useMemo(() => groupSevenths(graph), [graph]);
+    const grouping = isGrouped ? sevenths : NO_GROUPING;
+
+    // This stays out of props. React's development tools compare every
+    // change in them, which froze the page for over a second.
+    const shown = useMemo(
+        () => (isGrouped ? groupGraph(graph, sevenths) : graph),
+        [graph, isGrouped, sevenths],
+    );
     const composers = useMemo(() => composersOf(graph), [graph]);
     const [filters, setFilters] = useState<Filters>({
         composers,
@@ -114,8 +135,8 @@ function Navigator({ graph }: { graph: Graph }) {
     const [playRequest, setPlayRequest] = useState(0);
 
     const filtered = useMemo(
-        () => filterGraph(graph, filters),
-        [graph, filters],
+        () => filterGraph(shown, filters),
+        [shown, filters],
     );
     const moves = useMemo(
         () => filtered.edges.filter((edge) => edge.from === selected),
@@ -163,6 +184,22 @@ function Navigator({ graph }: { graph: Graph }) {
         setFilters(next);
     }
 
+    function changeGrouping(isOn: boolean): void {
+        player.stop();
+        saveSetting("groupsAsSevenths", isOn);
+
+        // The page stays awake while the new map is worked out.
+        startRegrouping(() => {
+            setIsGrouped(isOn);
+            setActiveKey(null);
+
+            // A selected triad gives way to its seventh.
+            if (isOn && selected) {
+                setSelected(sevenths.get(selected) ?? selected);
+            }
+        });
+    }
+
     function changeHeardBass(isOn: boolean): void {
         player.stop();
         setOnlyHeardBass(isOn);
@@ -182,10 +219,18 @@ function Navigator({ graph }: { graph: Graph }) {
         ? pieceOf(graph, clip.piece).composer
         : onlyComposer;
     let sounding: string | null = null;
+    let played: string | null = null;
 
     if (active && player.isPlaying) {
-        if (player.moment === "first") sounding = active.from;
-        if (player.moment === "second") sounding = active.to;
+        if (player.moment === "first") {
+            sounding = active.from;
+            played = clip?.played?.from ?? sounding;
+        }
+
+        if (player.moment === "second") {
+            sounding = active.to;
+            played = clip?.played?.to ?? sounding;
+        }
     }
 
     const moveLimit = isWide ? MOVE_LIMIT.wide : MOVE_LIMIT.narrow;
@@ -225,6 +270,10 @@ function Navigator({ graph }: { graph: Graph }) {
                 onlyHeardBass={onlyHeardBass}
                 onFilters={changeFilters}
                 onNaming={setNaming}
+                names={graph.nodes}
+                isGrouped={isGrouped}
+                isRegrouping={isRegrouping}
+                onGrouped={changeGrouping}
                 onDark={setIsDark}
                 onHeardBass={changeHeardBass}
                 onSources={() => setAreSourcesOpen(true)}
@@ -237,6 +286,7 @@ function Navigator({ graph }: { graph: Graph }) {
                     graph={graph}
                     piece={following.piece}
                     startAt={following.startAt}
+                    grouping={grouping}
                     naming={naming}
                     isWide={isWide}
                     onExit={() => setFollowing(null)}
@@ -281,6 +331,7 @@ function Navigator({ graph }: { graph: Graph }) {
                             selected={selected}
                             active={active}
                             sounding={sounding}
+                            played={played}
                             player={player}
                             composer={composer}
                             tintsEveryLine={onlyComposer !== undefined}

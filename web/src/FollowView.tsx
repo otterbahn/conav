@@ -1,5 +1,5 @@
 import { ArrowLeft, ListMusic } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,7 @@ import { FollowBar } from "./FollowBar";
 import { FollowMap } from "./FollowMap";
 import { FollowPanel } from "./FollowPanel";
 import type { Graph, Piece } from "./graph";
+import { type Grouping, groupSteps } from "./grouping";
 import { MotionPicker } from "./MotionPicker";
 import type { Naming } from "./notation";
 import { type PiecePath, useFollow } from "./useFollow";
@@ -33,6 +34,7 @@ export function FollowView(props: {
     graph: Graph;
     piece: Piece;
     startAt: number;
+    grouping: Grouping;
     naming: Naming;
     isWide: boolean;
     onExit: () => void;
@@ -40,7 +42,10 @@ export function FollowView(props: {
     const { graph, piece, naming, isWide } = props;
     const [path, setPath] = useState(NO_PATH);
     const [loadError, setLoadError] = useState("");
-    const steps = path.chords;
+    const steps = useMemo(
+        () => groupSteps(path.chords, props.grouping),
+        [path, props.grouping],
+    );
     const follower = useFollow(piece.audio, steps, props.startAt);
     const error = loadError || follower.error;
 

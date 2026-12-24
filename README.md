@@ -15,7 +15,10 @@ over G and F over G are written:
 | Classical figures | ♭VI with maj4 over 2 | IV/V |
 | Letters in C | A♭maj7/G | F/G |
 
-The chord system, motion look, theme and bass filter
+"Group as sevenths" shows simple chords as their richer sevenths, so ii
+joins ii⁷. It changes only the display, never the data.
+
+The chord system, motion look, theme, grouping and bass filter
 are saved in the browser under one name, `conav-settings`. Each motion
 look is a WebGL shader in `web/src/looks`.
 

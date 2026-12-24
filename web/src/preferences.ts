@@ -10,6 +10,7 @@ const CHOICES = {
     chordSystem: SYSTEMS.map((system) => system.naming),
     motion: LOOKS.map((look) => look.value),
     theme: ["system", "light", "dark"] as const,
+    groupsAsSevenths: [false, true],
     onlyHeardBass: [true, false],
 };
 
