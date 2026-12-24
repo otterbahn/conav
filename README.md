@@ -1,4 +1,12 @@
-# Conav
+<h1>
+    <picture>
+        <source
+            media="(prefers-color-scheme: dark)"
+            srcset="web/src/logo/conav-logo-dark.svg"
+        >
+        <img src="web/src/logo/conav-logo.svg" alt="Conav" height="64">
+    </picture>
+</h1>
 
 A map of how chords move in real music, where every move can be heard.
 Each chord stands above its bass note, so C, C/E and C/G are three
