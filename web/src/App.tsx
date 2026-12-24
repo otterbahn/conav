@@ -19,8 +19,9 @@ import {
 import { Choice } from "./Choice";
 import { ChordMap } from "./ChordMap";
 import { FollowView } from "./FollowView";
-import { formatCount } from "./format";
+import { formatCount, formatPlace } from "./format";
 import {
+    type Change,
     composersOf,
     type Edge,
     filterGraph,
@@ -42,6 +43,7 @@ import { Panel } from "./Panel";
 import { PiecePicker } from "./PiecePicker";
 import { PlayerBar } from "./PlayerBar";
 import { getSetting, saveSetting, useSetting } from "./preferences";
+import { ScoreExcerpt } from "./ScoreExcerpt";
 import { Sources } from "./Sources";
 import { useIsDark } from "./theme";
 import { usePlayer } from "./usePlayer";
@@ -233,6 +235,17 @@ function Navigator({ graph }: { graph: Graph }) {
         }
     }
 
+    const example = clips[player.index];
+    const score = example?.score && example.bars && (
+        <ClipScore
+            piece={pieceOf(graph, example.piece)}
+            clip={example}
+            score={example.score}
+            bars={example.bars}
+            isWide={isWide}
+        />
+    );
+
     const moveLimit = isWide ? MOVE_LIMIT.wide : MOVE_LIMIT.narrow;
     const panel = (
         <Panel
@@ -323,6 +336,7 @@ function Navigator({ graph }: { graph: Graph }) {
                             )}
                         </div>
 
+                        {!isWide && score}
                         <ChordMap
                             graph={graph}
                             filtered={filtered}
@@ -345,6 +359,7 @@ function Navigator({ graph }: { graph: Graph }) {
 
                     {isWide && (
                         <aside aria-label="Moves">
+                            {score}
                             <div className="side-scroll">{panel}</div>
                         </aside>
                     )}
@@ -380,6 +395,26 @@ function Navigator({ graph }: { graph: Graph }) {
                 onOpenChange={setAreSourcesOpen}
             />
         </div>
+    );
+}
+
+function ClipScore(props: {
+    piece: Piece;
+    clip: Change;
+    score: string;
+    bars: [number, number];
+    isWide: boolean;
+}) {
+    const { piece, clip, score } = props;
+    const [first, last] = props.bars;
+
+    return (
+        <ScoreExcerpt
+            bars={{ score, first, last }}
+            title={`${piece.composer}, ${piece.title}`}
+            place={formatPlace(piece.composer, clip.section, clip.measure)}
+            isWide={props.isWide}
+        />
     );
 }
 

@@ -14,9 +14,14 @@ export type Step = {
     key: string;
 };
 
+/** One bar as it is played, with its place in the score file. */
+export type BarTime = { start: number; score: string; bar: number };
+
 export type PiecePath = {
     duration: number;
     chords: Step[];
+    /** Empty for pop, which has no score. */
+    bars: BarTime[];
 };
 
 // Chords further apart than this have an unknown chord between them.
@@ -37,7 +42,7 @@ export type Follower = {
 };
 
 /** Finds the last item that starts by the given time, in O(log n). */
-function lastStarted(
+export function lastStarted(
     items: { start: number }[],
     time: number,
 ): number {

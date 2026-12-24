@@ -67,6 +67,8 @@ about 1.5 GB. `align` takes about twenty minutes. `scores` needs
    for "Follow a piece". `bars.py` finds the written bars that show each
    change, through any repeats the pianist took.
 6. The React app in `web` filters the changes and plays them.
+   A web worker draws the matching bars with
+   [Verovio](https://www.verovio.org). Pop has no scores.
 
 To add another [DCML corpus](https://github.com/DCMLab), list it in
 `catalogue.py`. For other sources, write a reader that returns a `Piece`.
@@ -96,6 +98,7 @@ To add another [DCML corpus](https://github.com/DCMLab), list it in
 | Source | Used for | Licence |
 |---|---|---|
 | [JuliaMono](https://juliamono.netlify.app/) | Typeface, cut down by `pipeline/make_fonts.py` | SIL OFL 1.1 |
+| [Verovio](https://www.verovio.org) | Drawing the scores | LGPL 3.0 |
 | [When in Rome](https://github.com/MarkGotham/When-in-Rome) | Bach analyses and scores | CC BY-SA 4.0 for its new analyses; check the scores |
 | [Kimiko Ishizaka](https://archive.org/details/bach-well-tempered-clavier-book-1) | Bach recordings | Public domain |
 | [DCML](https://github.com/DCMLab) | All other classical analyses and scores | CC BY-NC-SA 4.0 |

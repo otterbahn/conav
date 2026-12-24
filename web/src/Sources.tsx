@@ -44,6 +44,11 @@ function Credits() {
                 BY-NC-SA 4.0).
             </p>
             <p>
+                Scores come from the same two collections, without their
+                chord symbols. They are drawn by{" "}
+                <a href="https://www.verovio.org">Verovio</a> (LGPL 3.0).
+            </p>
+            <p>
                 Chopin and Grieg played by Alessandro Deljavan, and
                 Debussy by Jacopo Salvatori, for{" "}
                 <a href="https://archive.org/details/jamendo-175047">

@@ -31,6 +31,9 @@ export type Change = {
     modulates: boolean;
     pedal: boolean;
     heard: boolean;
+    /** The score file, and its first and last bar to show. */
+    score?: string;
+    bars?: [number, number];
     /** The exact chords, when grouping shows others in their place. */
     played?: { from: string; to: string };
 };

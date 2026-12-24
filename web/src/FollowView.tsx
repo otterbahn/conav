@@ -13,13 +13,15 @@ import {
 import { FollowBar } from "./FollowBar";
 import { FollowMap } from "./FollowMap";
 import { FollowPanel } from "./FollowPanel";
+import { FollowScore } from "./FollowScore";
+import { formatPlace } from "./format";
 import type { Graph, Piece } from "./graph";
 import { type Grouping, groupSteps } from "./grouping";
 import { MotionPicker } from "./MotionPicker";
 import type { Naming } from "./notation";
 import { type PiecePath, useFollow } from "./useFollow";
 
-const NO_PATH: PiecePath = { duration: 0, chords: [] };
+const NO_PATH: PiecePath = { duration: 0, chords: [], bars: [] };
 
 async function loadPath(piece: Piece): Promise<PiecePath> {
     const response = await fetch(`paths/${piece.id}.json`);
@@ -72,6 +74,21 @@ export function FollowView(props: {
 
         follower.seek(steps[index].start);
     }
+
+    const step = steps[follower.index];
+    const score = path.bars.length > 0 && (
+        <FollowScore
+            piece={piece}
+            bars={path.bars}
+            follower={follower}
+            place={
+                step
+                    ? formatPlace(piece.composer, step.section, step.measure)
+                    : "Start"
+            }
+            isWide={isWide}
+        />
+    );
 
     const panel = (
         <FollowPanel
@@ -127,6 +144,7 @@ export function FollowView(props: {
                         </Drawer>
                     )}
                 </div>
+                {!isWide && score}
                 <FollowMap
                     graph={graph}
                     composer={piece.composer}
@@ -139,6 +157,7 @@ export function FollowView(props: {
 
             {isWide && (
                 <aside aria-label="Chords">
+                    {score}
                     <div className="side-scroll">{panel}</div>
                 </aside>
             )}

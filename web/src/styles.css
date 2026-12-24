@@ -720,6 +720,55 @@
     font-weight: 600;
 }
 
+/* Score */
+
+/* The height is fixed, so nothing moves from one excerpt to the next. */
+.score {
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: clamp(10rem, 30vh, 17rem);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+}
+
+.score-button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.score-button:focus-visible {
+    outline-offset: -3px;
+}
+
+/* A score loads so fast that this would only flicker. */
+.score p {
+    animation: fade-in 200ms 400ms both;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Scores are drawn in black. */
+.dark :is(.score, .score-dialog) img {
+    filter: invert(1);
+}
+
+.score-dialog.score-dialog {
+    max-width: min(64rem, calc(100% - 2rem));
+}
+
+.score-dialog img {
+    width: 100%;
+    max-height: 70dvh;
+    object-fit: contain;
+}
+
 .side-scroll {
     flex: 1;
     min-height: 0;
@@ -1083,6 +1132,11 @@
         gap: 0.5rem;
         padding: 0.5rem 0.75rem;
     }
+
+    .score {
+        height: 8rem;
+        background: var(--background);
+    }
 }
 
 /* On a narrow screen the player's parts sit on three lines. */
@@ -1169,6 +1223,10 @@
 
 /* Phones on their side have very little height. */
 @media (max-height: 30rem) {
+    .score {
+        display: none;
+    }
+
     .header,
     .stage-bar {
         padding-block: 0.25rem;
