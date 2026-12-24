@@ -220,9 +220,12 @@
 }
 
 .header h1 {
+    flex-shrink: 0;
     margin-right: 0.5rem;
-    font-size: 1.125rem;
-    line-height: 1;
+}
+
+.header h1 img {
+    height: 1.75rem;
 }
 
 .header-end {

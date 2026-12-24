@@ -25,6 +25,10 @@ import {
 
 import type { Filters, Graph } from "./graph";
 import { GroupToggle } from "./GroupToggle";
+import logo from "./logo/conav-logo.svg";
+import darkLogo from "./logo/conav-logo-dark.svg";
+import mark from "./logo/conav-mark.svg";
+import darkMark from "./logo/conav-mark-dark.svg";
 import { MotionPicker } from "./MotionPicker";
 import type { Naming } from "./notation";
 import {
@@ -62,7 +66,9 @@ export function Header(props: Props) {
 
     return (
         <header className="header">
-            <h1>Conav</h1>
+            <h1>
+                <Logo {...props} />
+            </h1>
             <ComposerSelect {...props} />
             <Button
                 variant="outline"
@@ -114,6 +120,14 @@ export function Header(props: Props) {
             )}
         </header>
     );
+}
+
+/** A phone's header has room for the shield but not the name. */
+function Logo({ isDark, isWide }: Props) {
+    const full = isDark ? darkLogo : logo;
+    const small = isDark ? darkMark : mark;
+
+    return <img src={isWide ? full : small} alt="Conav" />;
 }
 
 function ComposerSelect(props: Props) {
