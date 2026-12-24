@@ -10,6 +10,7 @@ import type { Graph, Piece } from "./graph";
 import type { Naming } from "./notation";
 import type { Follower, Step } from "./useFollow";
 import { useFrame } from "./useFrame";
+import { useSpaceKey } from "./useSpaceKey";
 
 // Pressing back this soon after a chord starts goes to the one before.
 const RESTART_AFTER = 1;
@@ -26,6 +27,8 @@ export function FollowBar(props: {
     const { graph, piece, steps, follower, naming } = props;
     const { index } = follower;
     const step = steps[index];
+    const toggle = follower.isPlaying ? follower.pause : follower.play;
+    useSpaceKey(steps.length > 0 ? toggle : null);
 
     function goBack(): void {
         const isLate = follower.getTime() - step.start > RESTART_AFTER;
@@ -48,9 +51,10 @@ export function FollowBar(props: {
                     size="icon-lg"
                     aria-label={follower.isPlaying ? "Pause" : "Play"}
                     disabled={steps.length === 0}
-                    onClick={
-                        follower.isPlaying ? follower.pause : follower.play
+                    title={
+                        follower.isPlaying ? "Pause (Space)" : "Play (Space)"
                     }
+                    onClick={toggle}
                 >
                     {follower.isPlaying ? <Pause /> : <Play />}
                 </Button>

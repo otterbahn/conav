@@ -18,6 +18,8 @@ export type Player = {
     clip: Change | null;
     index: number;
     isPlaying: boolean;
+    /** Where a paused clip goes on from, in the recording. */
+    pausedAt: number | null;
     moment: Moment;
     error: string;
     isRepeating: boolean;
@@ -28,6 +30,8 @@ export type Player = {
     /** Plays a clip, from its start or from a time in the recording. */
     play: (index: number, at?: number) => void;
     pause: () => void;
+    /** Goes on from a pause, or else starts the clip. */
+    resume: () => void;
     stop: () => void;
 };
 
@@ -66,6 +70,7 @@ export function usePlayer(clips: Change[], pieces: Piece[]): Player {
     const timer = useRef(0);
     const [index, setIndex] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [pausedAt, setPausedAt] = useState<number | null>(null);
     const [moment, setMoment] = useState<Moment>("lead-in");
     const [error, setError] = useState("");
     const [isRepeating, setIsRepeating] = useState(false);
@@ -98,11 +103,17 @@ export function usePlayer(clips: Change[], pieces: Piece[]): Player {
     function pause(): void {
         halt();
         setIsPlaying(false);
+        setPausedAt(audio.current?.currentTime ?? null);
         setMoment("lead-in");
+    }
+
+    function resume(): void {
+        play(index, pausedAt ?? undefined);
     }
 
     function stop(): void {
         pause();
+        setPausedAt(null);
         setIndex(0);
     }
 
@@ -125,6 +136,7 @@ export function usePlayer(clips: Change[], pieces: Piece[]): Player {
         element.currentTime = start;
         setIndex(next);
         setIsPlaying(true);
+        setPausedAt(null);
         setMoment(momentAt(clip, start));
         setError("");
 
@@ -178,6 +190,7 @@ export function usePlayer(clips: Change[], pieces: Piece[]): Player {
         clip: clips[index] ?? null,
         index,
         isPlaying,
+        pausedAt,
         moment,
         error,
         isRepeating,
@@ -187,6 +200,7 @@ export function usePlayer(clips: Change[], pieces: Piece[]): Player {
         setIsSlow: changeSpeed,
         play,
         pause,
+        resume,
         stop,
     };
 }

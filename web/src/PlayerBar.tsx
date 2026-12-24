@@ -1,11 +1,11 @@
 import {
+    Pause,
     Play,
     Repeat1,
     Route,
     SkipBack,
     SkipForward,
     Snail,
-    Square,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { formatCount, formatPlace } from "./format";
 import type { Change, Edge, Graph } from "./graph";
 import type { Naming } from "./notation";
 import type { Player } from "./usePlayer";
+import { useSpaceKey } from "./useSpaceKey";
 
 type Props = {
     graph: Graph;
@@ -32,6 +33,9 @@ type Props = {
 /** Stays on screen, and shows the clip that is playing. */
 export function PlayerBar(props: Props) {
     const { graph, naming, active, clips, player } = props;
+    const canPlay = active !== null && clips.length > 0;
+    const toggle = player.isPlaying ? player.pause : player.resume;
+    useSpaceKey(canPlay ? toggle : null);
 
     if (!active) {
         return (
@@ -92,14 +96,11 @@ export function PlayerBar(props: Props) {
                 </Button>
                 <Button
                     size="icon-lg"
-                    aria-label={player.isPlaying ? "Stop" : "Play"}
-                    onClick={() =>
-                        player.isPlaying
-                            ? player.pause()
-                            : player.play(player.index)
-                    }
+                    aria-label={player.isPlaying ? "Pause" : "Play"}
+                    title={player.isPlaying ? "Pause (Space)" : "Play (Space)"}
+                    onClick={toggle}
                 >
-                    {player.isPlaying ? <Square /> : <Play />}
+                    {player.isPlaying ? <Pause /> : <Play />}
                 </Button>
                 <Button
                     variant="ghost"

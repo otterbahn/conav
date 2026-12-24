@@ -14,7 +14,10 @@ export function ClipTimeline(props: { clip: Change; player: Player }) {
         Math.min(1, Math.max(0, (time - from) / (to - from)));
 
     useFrame(player.isPlaying, () => {
-        const share = player.isPlaying ? shareAt(player.getTime()) : 0;
+        const time = player.isPlaying
+            ? player.getTime()
+            : (player.pausedAt ?? from);
+        const share = shareAt(time);
         head.current!.style.left = `${share * 100}%`;
     });
 
