@@ -1,0 +1,8 @@
+.venv/
+.python/
+.uv-cache/
+node_modules/
+dist/
+data/raw/
+__pycache__/
+web/public/audio/

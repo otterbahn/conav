@@ -1,0 +1,13 @@
+[project]
+name = "conav-pipeline"
+version = "0.1.0"
+description = "Builds conav's timed, bass-aware chord data."
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "librosa",
+    "mido",
+    "music21",
+    "numpy",
+    "remotezip",
+    "synctoolbox",
+]
