@@ -1084,6 +1084,16 @@
     color: var(--muted-foreground);
 }
 
+.timeline [data-slot="slider-thumb"] {
+    cursor: grab;
+}
+
+/* A drag stays closed when the pointer slips off the circle. */
+.timeline [data-slot="slider"]:active,
+.timeline [data-slot="slider"]:active * {
+    cursor: grabbing;
+}
+
 /* Settings and sources */
 
 .settings {

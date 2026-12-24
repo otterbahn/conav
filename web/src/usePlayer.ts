@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { audioSource } from "./audioSource";
 import type { Change, Piece } from "./graph";
 
 const LONGEST_SIDE = 4;
@@ -125,7 +126,7 @@ export function usePlayer(clips: Change[], pieces: Piece[]): Player {
 
         const piece = pieces.find((item) => item.id === clip.piece)!;
         const element = (audio.current ??= new Audio());
-        const source = new URL(piece.audio, document.baseURI).href;
+        const source = audioSource(piece.audio);
 
         if (element.src !== source) element.src = source;
 

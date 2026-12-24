@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { audioSource } from "./audioSource";
 import { useFrame } from "./useFrame";
 
 /** One chord of a performance, named in the key of its moment. */
@@ -147,7 +148,7 @@ export function useFollow(
         }
 
         wasStarted.current = true;
-        audio.src = new URL(source, document.baseURI).href;
+        audio.src = audioSource(source);
         seek(startAt);
         play();
     }, [steps]);
