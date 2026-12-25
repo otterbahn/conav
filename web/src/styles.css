@@ -1134,6 +1134,19 @@
     text-underline-offset: 0.15em;
 }
 
+.licence summary {
+    cursor: pointer;
+}
+
+.licence pre {
+    max-height: 40dvh;
+    overflow: auto;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .moves-drawer .panel {
     overflow-y: auto;
     padding-bottom: max(1.5rem, env(safe-area-inset-bottom));

@@ -80,6 +80,35 @@ about 1.5 GB after processing. The `align` step takes ~20 minutes.
 convert the research sample `.mscx` scores to MusicXML, which is then
 rendered in Conav itself.
 
+## Build from source
+
+The chord data and scores are in git, so only the recordings need
+downloading. This works on any Linux distribution, without the pipeline
+above.
+
+1. Install [Node](https://nodejs.org), [Rust](https://rustup.rs) and the
+   [Tauri system libraries](https://tauri.app/start/prerequisites/). On
+   Linux, also install GStreamer's "good" and "libav" plugins.
+2. Download `conav-audio.tar` from the
+   [recordings release](https://github.com/otterbahn/conav/releases/tag/audio-v1)
+   into the repository folder.
+3. Build and run:
+
+        tar -xf conav-audio.tar -C web/public
+        cd web
+        npm ci
+        npx tauri build --no-bundle
+        ./src-tauri/target/release/conav
+
+## Licence
+
+Conav's own code and logo are [MIT licensed](LICENSE). The chord data,
+scores and recordings are not: see
+[their licences](DATA-LICENSES.md). Most are for non-commercial use only.
+Third-party software and fonts are listed in
+[third-party.txt](web/public/licences/third-party.txt). After changing a
+dependency, run `make notices`.
+
 ## Pipeline
 
 ```mermaid

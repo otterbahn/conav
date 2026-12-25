@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
     Dialog,
     DialogContent,
@@ -5,6 +7,18 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+
+const TEXTS = [
+    {
+        title: "Full credits for data, scores and recordings",
+        path: "licences/data.txt",
+    },
+    { title: "Conav's own licence (MIT)", path: "licences/conav.txt" },
+    {
+        title: "Third-party software and fonts",
+        path: "licences/third-party.txt",
+    },
+];
 
 /** Credits every source. The licences require this text and its links. */
 export function Sources(props: {
@@ -21,8 +35,33 @@ export function Sources(props: {
                     </DialogDescription>
                 </DialogHeader>
                 <Credits />
+                {TEXTS.map((text) => (
+                    <LicenceText key={text.path} {...text} />
+                ))}
             </DialogContent>
         </Dialog>
+    );
+}
+
+/** Loads a long text only once its heading is opened. */
+function LicenceText(props: { title: string; path: string }) {
+    const [text, setText] = useState("");
+
+    async function load() {
+        if (text) return;
+
+        const response = await fetch(props.path);
+        const body = response.ok
+            ? await response.text()
+            : "This text could not be loaded.";
+        setText(body);
+    }
+
+    return (
+        <details className="licence" onToggle={() => void load()}>
+            <summary>{props.title}</summary>
+            <pre>{text}</pre>
+        </details>
     );
 }
 
@@ -40,8 +79,9 @@ function Credits() {
             <p>
                 Beethoven, Chopin, Liszt, Grieg, Debussy, Medtner and
                 Rachmaninoff: analyses from the{" "}
-                <a href="https://github.com/DCMLab">DCML corpora</a> (CC
-                BY-NC-SA 4.0).
+                <a href="https://github.com/DCMLab">DCML corpora</a> by
+                Johannes Hentschel, Yannis Rammos, Markus Neuwirth and
+                Martin Rohrmeier (CC BY-NC-SA 4.0).
             </p>
             <p>
                 Scores come from the same two collections, without their
@@ -77,8 +117,13 @@ function Credits() {
                 were worked out from them by software, and only songs where
                 the transcribed score gives the same key are included.
             </p>
-            <p>Everything but Bach is for non-commercial use only.</p>
-            <p>Chord times and names were adapted for this map.</p>
+            <p>
+                Most of this material is for non-commercial use only.
+                Recordings were cut and re-encoded, scores converted and
+                stripped of their chord symbols and titles, and chords
+                retimed and renamed.
+            </p>
+            <p>Conav's own code is MIT licensed. The rest is not.</p>
         </div>
     );
 }

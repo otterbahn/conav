@@ -1,7 +1,7 @@
 PYTHON := .venv/bin/python -W ignore
 JOBS   := 6
 
-.PHONY: setup fetch align scores build test dev
+.PHONY: setup fetch align scores build notices test dev
 
 setup:
 	uv venv --python 3.11 .venv
@@ -21,6 +21,9 @@ scores:
 
 build:
 	$(PYTHON) pipeline/build.py
+
+notices:
+	$(PYTHON) pipeline/make_notices.py
 
 test:
 	$(PYTHON) pipeline/test_harmony.py
