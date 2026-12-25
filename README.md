@@ -80,7 +80,7 @@ about 1.5 GB after processing. The `align` step takes ~20 minutes.
 convert the research sample `.mscx` scores to MusicXML, which is then
 rendered in Conav itself.
 
-## Build from source
+## Build from Source
 
 The chord data and scores are in git, so only the recordings need
 downloading. This works on any Linux distribution, without the pipeline
