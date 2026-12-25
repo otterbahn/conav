@@ -87,7 +87,7 @@ export const SYSTEMS: { naming: Naming; label: string; about: string }[] = [
     {
         naming: "m-altered",
         label: "M-Notation, altered tones",
-        about: "Bass always as a chord tone, raised or lowered if needed",
+        about: "Bass counted from the chord, raised or lowered if needed",
     },
     {
         naming: "figures",
@@ -105,31 +105,35 @@ export function isMNotation(naming: Naming): boolean {
     return naming.startsWith("m-");
 }
 
-/** Names a bass from the nearest chord tone, lowering it if tied. */
+/** Splits a name such as ♭6 into its accidental and digit. */
+function readMark(text: string, isHatted: boolean): BassMark {
+    return {
+        accidental: text.slice(0, -1),
+        digit: text.slice(-1),
+        isHatted,
+    };
+}
+
+/**
+ * Names a bass as the chord tone beside it, lowered or raised once. One
+ * further away is an added note, such as the 2 in F over G.
+ */
 function alterTone(tones: ToneNames, step: number): BassMark {
-    for (let distance = 1; distance < TONES; distance += 1) {
-        const above = tones[(step + distance) % TONES];
-        const below = tones[(step - distance + TONES) % TONES];
-        const digit = above ?? below;
+    const above = tones[(step + 1) % TONES];
+    const below = tones[(step - 1 + TONES) % TONES];
 
-        if (!digit) continue;
+    if (above) return readMark(`♭${above}`, false);
+    if (below) return readMark(`♯${below}`, false);
 
-        const accidental = (above ? "♭" : "♯").repeat(distance);
+    // Augmented sixths do not have their 1 at step 0.
+    const first = Object.keys(tones).find((tone) => tones[+tone] === "1");
+    const added = (step - Number(first) + TONES) % TONES;
 
-        return { accidental, digit, isHatted: false };
-    }
-
-    throw new Error("A chord needs at least one note.");
+    return readMark(DEGREES[added], false);
 }
 
 function degreeMark(bass: number): BassMark {
-    const degree = DEGREES[bass];
-
-    return {
-        accidental: degree.slice(0, -1),
-        digit: degree.slice(-1),
-        isHatted: true,
-    };
+    return readMark(DEGREES[bass], true);
 }
 
 /** Names the bass of a chord, or nothing when it is the root. */

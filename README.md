@@ -19,7 +19,7 @@ over G and F over G are written:
 |---|---|---|
 | M-Notation | ♭VIΔ:7 | IV:5̂ |
 | M-Notation, scale degrees | ♭VIΔ:5̂ | IV:5̂ |
-| M-Notation, altered tones | ♭VIΔ:7 | IV:♭♭3 |
+| M-Notation, altered tones | ♭VIΔ:7 | IV:2 |
 | Classical figures | ♭VI with maj4 over 2 | IV/V |
 | Letters | A♭maj7/G | F/G |
 
