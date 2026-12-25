@@ -8,11 +8,22 @@
     </picture>
 </h1>
 
-A map of how chords move in real music, where every move can be heard.
-Each chord stands above its bass note, so C, C/E and C/G are three
-different chords.
+Conav is a tool for watching the harmony of a piece change in real time,
+with your eyes, built atop the hard work of many researchers who spent
+time _hand-marking_ harmonic changes; i.e., **_none_** of the chords shown in
+Conav were machine or AI generated. In other experiments, I have found
+systematic (rules-based) or ML methods of determining chord harmonies
+woefully inaccurate.
 
-Chords can be shown in one of five systems, one at a time. In C, A♭maj7
+Conav is not built to intake any new data. It is simply built to explore
+a handful of existing datasets for use as a curiosity, teaching instrument,
+or source of inspiration.
+
+<img src="screenshot.png" style="text-align: center;"/>
+
+## Features
+
+Chords can be shown in one of five systems. In C, A♭maj7
 over G and F over G are written:
 
 | System | A♭maj7 over G | F over G |
@@ -38,7 +49,7 @@ The chord system, its key, naming by root, motion look, theme, grouping
 and bass filter are saved in the browser under one name,
 `conav-settings`. Each motion look is a WebGL shader in `web/src/looks`.
 
-Every chord label comes from a published, hand-checked dataset. None is
+Every chord label comes from a published, _hand-checked_ dataset. None is
 guessed by software.
 
 | Section | Music |
@@ -53,7 +64,7 @@ guessed by software.
 | Rachmaninoff | Variations on a Theme of Corelli |
 | Pop | 51 songs from the RWC Music Database |
 
-## Run it
+## Development
 
     make setup
     make fetch
@@ -62,11 +73,46 @@ guessed by software.
     make build
     make dev
 
-`fetch` downloads about 6 GB, mostly uncompressed audio, and keeps
-about 1.5 GB. `align` takes about twenty minutes. `scores` needs
-[MuseScore 4](https://musescore.org) in the Applications folder.
+`fetch` downloads about 6 GB (mostly uncompressed audio) and keeps
+about 1.5 GB after processing. The `align` step takes ~20 minutes.
+`scores` needs [MuseScore 4](https://musescore.org) in the Applications folder
+(which for the moment does lock development to macOS). MuseScore is used to
+convert the research sample `.mscx` scores to MusicXML, which is then
+rendered in Conav itself.
 
-## How it works
+## Pipeline
+
+```mermaid
+flowchart TD
+    sources[(Public datasets<br>and recordings)] -->|fetch.py| raw[(data/raw)]
+
+    subgraph align [make align]
+        classical[Bach and Corelli readers<br>read_dcml.py]
+        timing[align.py<br>times each chord]
+        pop[read_rwc.py<br>already timed]
+        classical --> timing
+    end
+
+    raw --> classical
+    raw -->|recordings| timing
+    raw --> pop
+    timing --> aligned[(data/aligned)]
+    pop --> aligned
+
+    aligned --> build[build.py<br>with bars.py]
+    raw -->|bar positions<br>and recordings| build
+    raw -->|.mscx and .mxl scores,<br>none for pop| scores[scores.py<br>with MuseScore]
+
+    subgraph public [web/public]
+        data[graph.json<br>paths/<br>audio/]
+        sheets[scores/]
+    end
+
+    build --> data
+    scores --> sheets
+    data --> app[React app]
+    sheets -->|drawn by Verovio| app
+```
 
 1. `catalogue.py` pairs each labelled score with its recording.
 2. `read_bach.py`, `read_corelli.py`, `read_dcml.py` and `read_rwc.py`
@@ -84,12 +130,12 @@ about 1.5 GB. `align` takes about twenty minutes. `scores` needs
    change, through any repeats the pianist took.
 6. The React app in `web` filters the changes and plays them.
    A web worker draws the matching bars with
-   [Verovio](https://www.verovio.org). Pop has no scores.
+   [Verovio](https://www.verovio.org).
 
 To add another [DCML corpus](https://github.com/DCMLab), list it in
 `catalogue.py`. For other sources, write a reader that returns a `Piece`.
 
-## Choices worth knowing
+## Design Choices
 
 - When the key changes between two chords, both are named in the first
   key.
@@ -109,7 +155,7 @@ To add another [DCML corpus](https://github.com/DCMLab), list it in
 - `heard` records whether the labelled bass is the lowest note in the
   score. It is often false over pedal points.
 
-## Sources and licences
+## Sources and Licensing
 
 | Source | Used for | Licence |
 |---|---|---|
