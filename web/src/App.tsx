@@ -39,6 +39,7 @@ import {
 import { Header } from "./Header";
 import { loadTypeface } from "./labelSize";
 import { MotionPicker } from "./MotionPicker";
+import { nameAllByRoot } from "./ownRoots";
 import { Panel } from "./Panel";
 import { PiecePicker } from "./PiecePicker";
 import { PlayerBar } from "./PlayerBar";
@@ -104,13 +105,22 @@ export function App() {
 function Navigator({ graph: loaded }: { graph: Graph }) {
     const [letterKey] = useSetting("letterKey");
 
-    // Only names change with the key; the music and its data do not.
+    const [namesByRoot] = useSetting("namesByRoot");
+
+    // Only names change here; the music and its data do not.
+    const named = useMemo(
+        () =>
+            namesByRoot
+                ? { ...loaded, nodes: nameAllByRoot(loaded.nodes) }
+                : loaded,
+        [loaded, namesByRoot],
+    );
     const graph = useMemo(
         () => ({
-            ...loaded,
-            nodes: transposeNames(loaded.nodes, letterKey),
+            ...named,
+            nodes: transposeNames(named.nodes, letterKey),
         }),
-        [loaded, letterKey],
+        [named, letterKey],
     );
     const [isGrouped, setIsGrouped] = useState(() =>
         getSetting("groupsAsSevenths"),
@@ -308,7 +318,7 @@ function Navigator({ graph: loaded }: { graph: Graph }) {
             {following ? (
                 <FollowView
                     key={`${following.piece.id} ${following.startAt}`}
-                    graph={loaded}
+                    graph={named}
                     piece={following.piece}
                     startAt={following.startAt}
                     grouping={grouping}

@@ -246,6 +246,13 @@
     }
 }
 
+/* The longest system names give way, so the composer stays readable. */
+@media (max-width: 66rem) {
+    .header-end [data-slot="select-trigger"] {
+        max-width: 13rem;
+    }
+}
+
 /* Composer colours */
 
 [data-composer="Bach"] {

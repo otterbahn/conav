@@ -63,6 +63,7 @@ const FIGURES: Record<string, string> = {
     Fr: "6",
 };
 
+const SIXTHS = new Set(["It", "Ger", "Fr"]);
 const MAJOR_SEVENTHS = new Set(["MM7", "mM7", "+M7"]);
 
 const DEGREES = [
@@ -151,9 +152,14 @@ export function writeM(name: ChordName, naming: Naming): MName {
     const quality = name.id.split(":")[1];
     const mark = MAJOR_SEVENTHS.has(quality) ? "Δ" : "";
 
+    const figure = FIGURES[quality] ?? "";
+
+    // A sixth named by its root still says which kind it is.
+    const isSixthByRoot = SIXTHS.has(quality) && name.numeral !== quality;
+
     return {
         root: name.numeral + mark,
-        figure: FIGURES[quality] ?? "",
+        figure: isSixthByRoot ? quality + figure : figure,
         target: name.target,
         bass: markBass(name.id, naming),
     };

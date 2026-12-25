@@ -31,12 +31,14 @@ import mark from "./logo/conav-mark.svg";
 import darkMark from "./logo/conav-mark-dark.svg";
 import { MotionPicker } from "./MotionPicker";
 import type { Naming } from "./notation";
+import { RootToggle } from "./RootToggle";
 import {
     BassSetting,
     DarkSetting,
     GroupSetting,
     ModeChoice,
     NamingChoice,
+    RootSetting,
 } from "./Settings";
 
 const EVERYONE = "everyone";
@@ -103,6 +105,9 @@ export function Header(props: Props) {
                             isFollowing={props.isFollowing}
                             onChange={props.onNaming}
                         />
+                        {props.naming !== "letters" && (
+                            <RootToggle naming={props.naming} />
+                        )}
                         <Button
                             variant="outline"
                             size="icon"
@@ -201,6 +206,9 @@ function SettingsDrawer(props: Props) {
                         isFollowing={props.isFollowing}
                         onChange={props.onNaming}
                     />
+                    {props.naming !== "letters" && (
+                        <RootSetting naming={props.naming} />
+                    )}
                     <GroupSetting
                         names={props.names}
                         naming={props.naming}

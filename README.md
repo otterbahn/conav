@@ -28,12 +28,15 @@ C♭maj7/B♭ and A♭/B♭. The piano then starts on the home note. Recordings
 and scores keep their own keys. "Follow a piece" can also write letters
 in the piece's own key, which moves along when the music changes key.
 
+Chords can also be named by their own root instead of the chord they
+lead to, so V⁷/vi:3 becomes III⁷:3 and vii°⁷/ii becomes ♯i°⁷.
+
 "Group as sevenths" shows simple chords as their richer sevenths, so ii
 joins ii⁷. It changes only the display, never the data.
 
-The chord system, its key, motion look, theme, grouping and bass filter
-are saved in the browser under one name, `conav-settings`. Each motion
-look is a WebGL shader in `web/src/looks`.
+The chord system, its key, naming by root, motion look, theme, grouping
+and bass filter are saved in the browser under one name,
+`conav-settings`. Each motion look is a WebGL shader in `web/src/looks`.
 
 Every chord label comes from a published, hand-checked dataset. None is
 guessed by software.

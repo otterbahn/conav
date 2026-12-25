@@ -14,6 +14,7 @@ import type { Filters, Graph } from "./graph";
 import { GroupExplanation } from "./GroupToggle";
 import { type Naming, SYSTEMS } from "./notation";
 import { useSetting } from "./preferences";
+import { RootExplanation } from "./RootToggle";
 import { LETTER_KEYS, type LetterKey } from "./transpose";
 
 type Mode = Filters["mode"];
@@ -142,6 +143,19 @@ export function GroupSetting(
             Group as sevenths
             <small>
                 <GroupExplanation names={names} naming={naming} />
+            </small>
+        </SwitchSetting>
+    );
+}
+
+export function RootSetting({ naming }: { naming: Naming }) {
+    const [namesByRoot, setNamesByRoot] = useSetting("namesByRoot");
+
+    return (
+        <SwitchSetting isOn={namesByRoot} onChange={setNamesByRoot}>
+            Name chords by their own root
+            <small>
+                <RootExplanation naming={naming} />
             </small>
         </SwitchSetting>
     );
